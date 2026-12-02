@@ -125,15 +125,27 @@ export default class Player {
     this.anchor.setPosition(seat.cx, seat.cy + 3);
   }
 
-  // 일어날 위치를 정해 주지 않으면 좌석 앞(바라보는 방향으로 한 칸)에 선다
+  // 일어날 위치를 정해 주지 않으면 좌석 앞(바라보는 방향으로 한 칸)에 선다.
+  // 앞이 테이블처럼 막혀 있으면 뒤 → 옆 순서로 빈칸을 찾는다 (막힌 칸에 서면 가구를 뚫고 지나가게 된다)
   standUp(x, y) {
     const seat = this.seat;
     if (!seat) return;
-    const [dx, dy] = DIR_VEC[seat.facing];
     this.seat = null;
     this.anchor.body.enable = true;
-    this.anchor.body.reset(x ?? seat.cx + dx * 16, y ?? seat.cy + dy * 16 + 3);
+    if (x == null || y == null) ({ x, y } = this.standSpot(seat));
+    this.anchor.body.reset(x, y);
     this.showIdle();
+  }
+
+  standSpot(seat) {
+    const [dx, dy] = DIR_VEC[seat.facing];
+    const grid = this.scene.walkGrid; // 지나갈 수 있는 칸 표 (없으면 앞에 선다)
+    const tx = Math.floor(seat.cx / 16);
+    const ty = Math.floor(seat.cy / 16);
+    for (const [ox, oy] of [[dx, dy], [-dx, -dy], [dy, dx], [-dy, -dx]]) {
+      if (!grid || grid[ty + oy]?.[tx + ox]) return { x: seat.cx + ox * 16, y: seat.cy + oy * 16 + 3 };
+    }
+    return { x: seat.cx + dx * 16, y: seat.cy + dy * 16 + 3 };
   }
 
   teleport(x, y) {
