@@ -1,5 +1,6 @@
 // 아바타 설정창: 성별·이름·옷 색을 고르고 미리보기로 확인한다
 import { COLORS, NAME_MAX, randomName, randomProfile } from '../data/profile.js';
+import { assetUrl } from '../assetUrl.js';
 
 const $ = (id) => document.getElementById(id);
 const PREVIEW_SCALE = 6;
@@ -11,7 +12,7 @@ function loadImage(key) {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = `assets/sprites/${key}.png`;
+    img.src = assetUrl(`assets/sprites/${key}.png`);
   });
   return images[key];
 }

@@ -95,14 +95,13 @@ export default class AreaScene extends Phaser.Scene {
     this.walkMarker = this.add.circle(0, 0, 3, 0xffe08a, 0.9).setDepth(8).setVisible(false);
 
     hud.bind({
-      onStand: () => this.standUp(),
       onMenu: () => this.onSeatMenu(),
       onAvatar: () => this.editAvatar(),
       onSend: (text) => this.sendChat(text),
       onTyping: (typing) => this.setTyping(typing),
     });
     hud.clearChatLog();
-    hud.showSeatButtons(false);
+    hud.showMenuButton(false);
     hud.showAvatarButton(true);
 
     this.fitCamera();
@@ -497,7 +496,7 @@ export default class AreaScene extends Phaser.Scene {
       this.seatMarker.setVisible(false);
       this.stopWalk();
       hud.setHint(SIT_HINT);
-      hud.showSeatButtons(this.hasStandButton, this.hasSeatMenu);
+      hud.showMenuButton(this.hasSeatMenu);
       this.onSat(seat);
     } else if (this.nearThing) {
       this.nearThing.action();
@@ -507,7 +506,7 @@ export default class AreaScene extends Phaser.Scene {
   standUp() {
     if (!this.player.isSitting) return;
     this.player.standUp();
-    hud.showSeatButtons(false);
+    hud.showMenuButton(false);
     this.onStood();
   }
 

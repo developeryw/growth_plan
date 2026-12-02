@@ -32,7 +32,6 @@ export default class LobbyScene extends AreaScene {
   create() {
     this.buildMap('lobby-map');
     this.hasSeatMenu = true;
-    this.hasStandButton = true;
     this.entering = false;
     this.playing = null;
     this.boardOpen = false;

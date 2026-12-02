@@ -41,7 +41,6 @@ export default class RoomScene extends AreaScene {
   create() {
     this.buildMap('room-map');
     this.hasSeatMenu = false;
-    this.hasStandButton = false; // E 키와 겹치므로 방에서는 [서기] 버튼을 쓰지 않는다
     this.exiting = false;
     this.disbandPending = false;
     // 방 정보 (RoomNet이 채워 준다)

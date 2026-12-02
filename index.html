@@ -48,13 +48,13 @@
         display: flex; gap: 10px; align-items: center; padding: 8px 14px;
         white-space: nowrap; pointer-events: none;
       }
-      #stand-btn, #notice-btn {
+      #notice-btn {
         pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 0; border-radius: 6px;
         background: #d4ad3a; color: #2a1a0e; font: bold 12px Galmuri11, sans-serif;
       }
       #menu-btn { pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 1px solid #d4ad3a; border-radius: 6px;
         background: transparent; color: #d4ad3a; font: bold 12px Galmuri11, sans-serif; }
-      #stand-btn[hidden], #menu-btn[hidden], #notice[hidden], #games[hidden],
+      #menu-btn[hidden], #notice[hidden], #games[hidden],
       #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #toast[hidden],
       #room-bar button[hidden] { display: none; }
 
@@ -302,7 +302,6 @@
     <div id="hud" class="panel">
       <span id="hint">←↑→↓/클릭: 이동 | Enter: 채팅 | 숫자키: 리액션</span>
       <button id="menu-btn" hidden>게임 고르기</button>
-      <button id="stand-btn" hidden>서기</button>
     </div>
     <div id="notice" hidden>
       <div class="panel">

@@ -6,7 +6,7 @@ import { iconHtml } from './icons.js';
 const $ = (id) => document.getElementById(id);
 const MODALS = ['notice', 'avatar', 'games', 'kiosk', 'game-modal', 'delegate', 'board', 'feedback'];
 
-let handlers = {}; // { onStand, onMenu, onAvatar, onSend, onTyping }
+let handlers = {}; // { onMenu, onAvatar, onSend, onTyping }
 export function bind(h) {
   handlers = h;
 }
@@ -20,7 +20,6 @@ const click = (id, name) => {
 
 // 처음 한 번만 부른다
 export function init() {
-  click('stand-btn', 'onStand');
   click('menu-btn', 'onMenu');
   click('avatar-btn', 'onAvatar');
   renderReactionHelp();
@@ -59,10 +58,9 @@ export function setHint(text) {
   $('hint').textContent = text;
 }
 
-// 앉아 있을 때 로비에서만 [게임 고르기]·[서기] 버튼을 보여 준다 (방에서는 E 키로만 일어난다)
-export function showSeatButtons(stand, menu = false) {
-  $('stand-btn').hidden = !stand;
-  $('menu-btn').hidden = !menu;
+// 로비 좌석에 앉아 있을 때만 [게임 고르기] 버튼을 보여 준다 (일어나기는 E 키)
+export function showMenuButton(show) {
+  $('menu-btn').hidden = !show;
 }
 
 export function setStatus(text) {
