@@ -80,6 +80,7 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 | join | 의미 | 처리 |
 |---|---|---|
 | `url-template` | 주소에 임의 방 이름을 넣으면 방이 생김 | `template`의 `{roomId}`를 `gp-{방번호}-{시각}`으로 치환해 전원에게 열기 (완전 자동) |
+| `same-url` | 모두에게 같은 문제가 나오는 사이트 (꼬맨틀 등) | 방장이 고르면 전원에게 같은 `url` 열기 |
 | `invite-link` | 방 생성 후 초대 링크 제공 | 방장이 링크 붙여넣기 → 팀원 [참가하기] |
 | `code` | 코드만 제공 | 방장이 코드 입력 → 팀원 화면에 크게 표시 + 복사 버튼 + `joinUrl` 열기 |
 | `qr` | QR만 제공 | 방장이 캡처 후 Ctrl+V → jsQR로 해독 → `invite-link`처럼 처리 |
@@ -89,9 +90,10 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 { "id": "quoridor", "name": "쿼리도", "url": "https://quoridorgame.com/ko/",
   "mode": "group", "join": "invite-link", "players": "2-4" }
 ```
-`mode`: `solo` | `group` | `both`. 후보 사이트(유형은 사용자가 점검 후 기입):
-boardgames.zone/ko, yesnodetective.com/ko, ko.puzzle-loop.com, semantle-ko.newsjel.ly,
-newmantle.kr, quoridorgame.com/ko/wall-go/, murdoku.com/ko, devil.haplate.com, quoridorgame.com/ko
+`mode`: `solo`(거실 좌석만) | `group`(단체 게임방만) | `both`(둘 다). 1인 가능 → 거실 좌석 선택창, 2인 이상 가능 → 모든 단체 게임방 메뉴판.
+선택 필드: `soloNote`(거실 선택창에 주소 대신 표시), `groupNote`(메뉴판·게임 패널에 표시).
+현재 목록(사용자 점검표 기준): 보드게임존, 예스노 탐정, 질긴 고리(1인만), 꼬맨틀, 꼬오맨틀, 뉴맨틀, Dice Devil, 머도쿠, 데블스 플랜 팬메이드 게임.
+`join` 유형 중 same-url/invite-link 배정은 추정값 — 사용자가 실제로 해 보고 바로잡는다.
 
 ### 게임 전시관 (로비 위쪽 벽 입구)
 - 교육반이 만든 게임(1인 1게임, 2개 만든 사람도 있음)을 조별로 전시. 기존 보드게임 목록과 별도.

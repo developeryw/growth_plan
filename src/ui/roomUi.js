@@ -100,6 +100,7 @@ export function renderKiosk(state) {
       el('div', { class: 'kiosk-name' }, [
         el('b', { text: g.name }),
         el('small', { text: `${g.players || ''}명 · ${voters.length}표` }),
+        ...(g.groupNote ? [el('small', { class: 'kiosk-note', text: g.groupNote })] : []),
         el('div', { class: 'voters', text: voters.join(', ') }),
       ]),
       el('button', {
@@ -140,10 +141,13 @@ export function renderGamePanel(view, h) {
       [icon(iconName), ` ${label}`],
     );
 
-  if (game.join === 'url-template') {
-    body.push(el('p', { text: '모두 같은 게임방 주소로 들어가요.' }), openBtn('게임 열기', url));
+  if (game.join === 'url-template' || game.join === 'same-url') {
+    // url-template: 방마다 새 게임방 주소, same-url: 모두 같은 문제가 나오는 사이트 → 같은 주소를 연다
+    const text = game.join === 'same-url' ? '모두 같은 사이트를 열어 함께 풀어요.' : '모두 같은 게임방 주소로 들어가요.';
+    body.push(el('p', { text }), ...(game.groupNote ? [el('p', { text: game.groupNote })] : []), openBtn('게임 열기', url));
   } else {
     body.push(openBtn('게임 사이트 열기', url));
+    if (game.groupNote) body.push(el('p', { text: game.groupNote }));
     const isCode = game.join === 'code';
     if (isHost) {
       if (game.join === 'qr') {

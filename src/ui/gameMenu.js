@@ -45,7 +45,8 @@ export function openSoloMenu(currentId) {
     const name = document.createElement('b');
     name.textContent = g.name;
     const host = document.createElement('small');
-    host.textContent = new URL(g.url).hostname.replace(/^www\./, '');
+    // 혼자 할 때 알아 둘 점이 있으면 주소 대신 보여 준다 (games.json의 soloNote)
+    host.textContent = g.soloNote || new URL(g.url).hostname.replace(/^www\./, '');
     btn.append(name, host);
     list.appendChild(btn);
   }
