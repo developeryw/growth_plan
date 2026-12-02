@@ -229,6 +229,7 @@ export default class RoomScene extends AreaScene {
     roomUi.openKiosk({
       games: GROUP_GAMES,
       onVote: (gameId, on) => this.roomNet.vote(gameId, on),
+      onClearVotes: () => this.roomNet.clearMyVotes(),
       onPlay: (game) => this.play(game),
     });
     this.renderKiosk();

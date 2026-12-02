@@ -133,6 +133,11 @@ export default class RoomNet {
     return set(this.r(`votes/${this.uid}/${gameId}`), on ? true : null);
   }
 
+  // 내 투표를 한 번에 모두 취소
+  clearMyVotes() {
+    return remove(this.r(`votes/${this.uid}`));
+  }
+
   play(gameId, url) {
     setRoomGameMirror(this.db, this.n, gameId);
     return update(ref(this.db, this.path), { game: { id: gameId, url, at: serverTimestamp() }, invite: null });

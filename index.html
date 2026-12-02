@@ -103,6 +103,7 @@
       .modal .actions button, #delegate-list button {
         cursor: pointer; padding: 7px 16px; border: 0; border-radius: 6px; background: #4a3322; color: #f3e3c3; font: bold 12px Galmuri11, sans-serif;
       }
+      .modal .actions button:disabled { opacity: 0.4; cursor: default; }
       .modal .actions .primary { background: #d4ad3a; color: #2a1a0e; }
 
       /* 키오스크 메뉴판 */
@@ -338,7 +339,10 @@
         <h2><i class="ico ico-kiosk" aria-hidden="true"></i> 단체 게임 메뉴판</h2>
         <p id="kiosk-desc"></p>
         <div id="kiosk-list"></div>
-        <div class="actions"><button type="button" id="kiosk-close">닫기</button></div>
+        <div class="actions">
+          <button type="button" id="kiosk-clear-votes">내 투표 전체 취소</button>
+          <button type="button" id="kiosk-close">닫기</button>
+        </div>
       </div>
     </div>
     <div id="game-modal" class="modal" tabindex="-1" hidden>

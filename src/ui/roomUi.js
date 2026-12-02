@@ -56,9 +56,10 @@ export function renderRoomBar({ n, hostName, count, max, locked, isHost }) {
 }
 
 // ── 키오스크 메뉴판 (투표) ──
-let kiosk = null; // { games, onVote, onPlay, state }
-export function openKiosk({ games, onVote, onPlay }) {
-  kiosk = { games, onVote, onPlay, state: kiosk?.state };
+let kiosk = null; // { games, onVote, onClearVotes, onPlay, state }
+export function openKiosk({ games, onVote, onClearVotes, onPlay }) {
+  kiosk = { games, onVote, onClearVotes, onPlay, state: kiosk?.state };
+  $('kiosk-clear-votes').onclick = () => kiosk.onClearVotes();
   const m = $('kiosk');
   const close = () => {
     m.hidden = true;
@@ -86,6 +87,9 @@ export function renderKiosk(state) {
   const { votes = {}, myUid, isHost, names = {}, currentGameId } = state;
   const list = $('kiosk-list');
   list.innerHTML = '';
+  // 내가 한 투표가 하나도 없으면 [내 투표 전체 취소]를 끈다
+  const myVotes = votes[myUid];
+  $('kiosk-clear-votes').disabled = !myVotes || (typeof myVotes === 'object' && !Object.values(myVotes).some(Boolean));
   $('kiosk-desc').textContent = isHost
     ? '모두의 투표를 보고 [플레이]로 최종 선택하세요.'
     : '하고 싶은 게임에 모두 투표하세요 (여러 개 가능). 최종 선택은 방장이 해요.';
