@@ -986,11 +986,11 @@ function buildRoomMap(tilesetImg) {
   ], objects, tilesetImg);
 }
 
-// 게임 전시관: 조마다 오락기 1대씩 6대 (위 3, 아래 3) + 왼쪽 아래 구석에 '기타' 오락기(출처를 모르는 게임).
+// 게임 전시관: 윗줄 3대(1~3조), 아랫줄 4대(4~6조 + '기타' 오락기 — 출처를 모르는 게임).
 // 오락기 안에 그 조의 게임이 모두 들어 있다.
 // 게임 목록은 src/data/showcase.json
 function buildShowcaseMap(tilesetImg) {
-  const W = 23, H = 16;
+  const W = 23, H = 14;
   const grid = () => new Array(W * H).fill(0);
   const floorL = grid(), rugL = grid(), wallsL = grid(), furnL = grid();
   const set = (layer, x, y, name) => (layer[y * W + x] = GID[name]);
@@ -1015,8 +1015,7 @@ function buildShowcaseMap(tilesetImg) {
   // 오락기 7대 [x, y, 조]: 앞에 3×2 러그(구경하는 자리)
   const machines = [
     [4, 3, 1], [11, 3, 2], [18, 3, 3],
-    [4, 8, 4], [11, 8, 5], [18, 8, 6],
-    [4, 12, '기타'],
+    [3, 8, 4], [8, 8, 5], [14, 8, 6], [19, 8, '기타'],
   ];
   machines.forEach(([mx, my], i) => {
     for (let y = my; y <= my + 2; y++)
@@ -1027,7 +1026,7 @@ function buildShowcaseMap(tilesetImg) {
       }
     set(furnL, mx, my, `arcade${i + 1}`);
   });
-  for (const [x, y] of [[1, 2], [21, 2], [21, 13]]) set(furnL, x, y, 'plant');
+  for (const [x, y] of [[1, 2], [21, 2], [1, 11], [21, 11]]) set(furnL, x, y, 'plant');
 
   let id = 1;
   const objects = [
