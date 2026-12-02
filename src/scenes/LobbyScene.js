@@ -6,6 +6,7 @@ import { openSoloMenu, GAME_BY_ID } from '../ui/gameMenu.js';
 import { openBoard } from '../ui/boardUi.js';
 import { openFeedback } from '../ui/feedbackUi.js';
 import * as hud from '../ui/hud.js';
+import { ask } from '../ui/ask.js';
 import { icon, setIconText } from '../ui/icons.js';
 
 const DOOR_DEPTH = 6; // 문 안쪽으로 이만큼(px) 걸어 들어가면 입장
@@ -31,6 +32,7 @@ export default class LobbyScene extends AreaScene {
   create() {
     this.buildMap('lobby-map');
     this.hasSeatMenu = true;
+    this.hasStandButton = true;
     this.entering = false;
     this.playing = null;
     this.boardOpen = false;
@@ -200,6 +202,16 @@ export default class LobbyScene extends AreaScene {
     this.entering = true;
     this.stopWalk();
     this.player.move(0, 0);
+    // 정말 들어갈지 먼저 물어본다 (아니요 → 문 앞에 그대로 선다)
+    this.setTyping(true);
+    const yes = await ask(`방 ${door.room}에 들어가시겠습니까?`, '들어가기', '아니요');
+    this.setTyping(false);
+    if (!this.sys.isActive()) return;
+    if (!yes) {
+      this.player.teleport(door.spawn.x, door.spawn.y);
+      this.entering = false;
+      return;
+    }
     // 방 맵의 시작 위치를 미리 알아 두고, 그 자리로 자리를 잡는다
     const roomObjects = this.cache.tilemap.get('room-map').data.layers.find((l) => l.name === 'objects').objects;
     const start = roomObjects.find((o) => o.name === 'spawn');

@@ -5,6 +5,7 @@ import RoomNet, { ROOM_MAX } from '../net/RoomNet.js';
 import { GROUP_GAMES, GAME_BY_ID, openGameTab } from '../ui/gameMenu.js';
 import * as roomUi from '../ui/roomUi.js';
 import * as hud from '../ui/hud.js';
+import { ask, closeAsk } from '../ui/ask.js';
 
 const KIOSK_DISTANCE = 48; // 키오스크(테이블 가운데)에서 이 거리 안이면 E로 메뉴판
 const EXIT_DEPTH = 6; // 출구 안쪽으로 이만큼(px) 걸어 들어가면 나가기
@@ -40,7 +41,9 @@ export default class RoomScene extends AreaScene {
   create() {
     this.buildMap('room-map');
     this.hasSeatMenu = false;
+    this.hasStandButton = false; // E 키와 겹치므로 방에서는 [서기] 버튼을 쓰지 않는다
     this.exiting = false;
+    this.disbandPending = false;
     // 방 정보 (RoomNet이 채워 준다)
     this.host = null;
     this.locked = false;
@@ -75,7 +78,7 @@ export default class RoomScene extends AreaScene {
       onDisband: () => this.disband(),
       onLeave: () => this.leaveRoom(),
     });
-    this.cleanups.push(() => roomUi.hideRoomUi());
+    this.cleanups.push(() => roomUi.hideRoomUi(), closeAsk);
 
     this.startNet(`rooms/${this.roomNo}`, { joinedAt: this.joinedAt });
     this.roomNet = new RoomNet(this.session, this.roomNo, {
@@ -152,8 +155,10 @@ export default class RoomScene extends AreaScene {
 
   toggleLock() {
     if (!this.isHost) return;
-    this.roomNet.setLocked(!this.locked);
-    hud.toast(this.locked ? '방문을 열었어요.' : '방문을 잠갔어요. 이제 아무도 들어올 수 없어요.');
+    // 저장하는 순간 this.locked가 바로 바뀌므로, 바꿀 값을 먼저 정해 두고 그 값으로 안내한다
+    const lock = !this.locked;
+    this.roomNet.setLocked(lock);
+    hud.toast(lock ? '방문을 잠갔어요. 이제 아무도 들어올 수 없어요.' : '방문을 열었어요. 이제 누구나 들어올 수 있어요.');
   }
 
   disband() {
@@ -164,10 +169,34 @@ export default class RoomScene extends AreaScene {
 
   // 나가기: 방장이면 다음 방장을 고른 뒤 나간다
   async leaveRoom({ disbanded = false } = {}) {
-    if (this.leaving || this.exiting) return;
+    if (this.leaving) return;
+    if (this.exiting) {
+      // '나가시겠습니까?'를 묻는 중에 방이 해산되면 확인창을 닫고 바로 나간다
+      if (disbanded) {
+        this.disbandPending = true;
+        closeAsk();
+      }
+      return;
+    }
     this.exiting = true;
     this.stopWalk();
     this.player.move(0, 0);
+    // 해산이 아니면 정말 나갈지 먼저 물어본다 (아니요 → 출구에서 한 발 물러선다)
+    if (!disbanded) {
+      this.setTyping(true);
+      const yes = await ask('로비로 나가시겠습니까?', '나가기', '아니요');
+      this.setTyping(false);
+      if (!this.sys.isActive() || this.leaving) return;
+      if (this.disbandPending) disbanded = true;
+      else if (!yes) {
+        if (this.nearExit()) {
+          const spawn = this.objectByName('spawn');
+          this.player.teleport(spawn.x, spawn.y);
+        }
+        this.exiting = false;
+        return;
+      }
+    }
     const others = [...this.members.keys()].filter((uid) => uid !== this.me);
     if (!disbanded && this.isHost && others.length) {
       const target = await roomUi.chooseDelegate(others.map((uid) => ({ uid, name: this.nameOf(uid) || '?' })));
@@ -281,9 +310,12 @@ export default class RoomScene extends AreaScene {
   // ── 매 프레임: 출구로 걸어 들어가면 나가기 ──
   areaUpdate() {
     if (this.exiting || this.player.isSitting) return;
+    if (this.moveDir.vy > 0 && this.nearExit()) this.leaveRoom();
+  }
+
+  nearExit() {
     const { x, y } = this.player.feet;
     const r = this.exitRect;
-    const { vy } = this.moveDir;
-    if (vy > 0 && x >= r.x && x <= r.x + r.w && y >= r.y - EXIT_DEPTH) this.leaveRoom();
+    return x >= r.x && x <= r.x + r.w && y >= r.y - EXIT_DEPTH;
   }
 }

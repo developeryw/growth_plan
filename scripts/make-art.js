@@ -263,7 +263,7 @@ function sofa(part) {
 // 빈백 색: [테두리, 본색, 밝은 곳, 움푹 들어간 곳]
 const BEANBAG_COLORS = {
   orange: ['#8a3b1b', '#c0582c', '#d9733f', '#a84a22'],
-  teal: ['#1f5450', '#2f8a82', '#4fb0a6', '#27716b'],
+  blue: ['#1f3460', '#2f5aa8', '#4f80d0', '#27498a'],
   purple: ['#45285e', '#7a4aa8', '#9a6ac8', '#663c90'],
 };
 
@@ -492,7 +492,7 @@ const TILES = [
   ['sofaM', () => sofa(1), true],
   ['sofaR', () => sofa(2), true],
   ['beanbag', () => beanbag('orange'), true],
-  ['beanbagTeal', () => beanbag('teal'), true],
+  ['beanbagBlue', () => beanbag('blue'), true],
   ['beanbagPurple', () => beanbag('purple'), true],
   ['massageDown', () => massageChair('down'), true],
   ['massageUp', () => massageChair('up'), true],
@@ -788,7 +788,7 @@ function buildMap(tilesetImg) {
     [13, 6, 'sofa', 'down', 'sofaM'],
     [14, 6, 'sofa', 'down', 'sofaR'],
     [8, 8, 'massage', 'right', 'massageRight'],
-    [8, 10, 'beanbag', 'right', 'beanbagTeal'],
+    [8, 10, 'beanbag', 'right', 'beanbagBlue'],
     [8, 12, 'massage', 'right', 'massageRight'],
     [18, 8, 'hanging', 'left', 'hanging'],
     [18, 10, 'beanbag', 'left', 'beanbagPurple'],

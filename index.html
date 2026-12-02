@@ -55,7 +55,7 @@
       #menu-btn { pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 1px solid #d4ad3a; border-radius: 6px;
         background: transparent; color: #d4ad3a; font: bold 12px Galmuri11, sans-serif; }
       #stand-btn[hidden], #menu-btn[hidden], #notice[hidden], #games[hidden],
-      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #toast[hidden],
+      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #toast[hidden],
       #room-bar button[hidden] { display: none; }
 
       /* 알림 토스트 */
@@ -343,6 +343,15 @@
         <p>방장이 나가려면 다음 방장을 정해야 해요.</p>
         <div id="delegate-list"></div>
         <div class="actions"><button type="button" id="delegate-cancel">취소 (방에 남기)</button></div>
+      </div>
+    </div>
+    <div id="ask" class="modal" tabindex="-1" hidden>
+      <div class="panel">
+        <h2 id="ask-text"></h2>
+        <div class="actions">
+          <button type="button" id="ask-no">아니요</button>
+          <button type="button" id="ask-yes" class="primary">네</button>
+        </div>
       </div>
     </div>
     <div id="board" class="modal" tabindex="-1" hidden>

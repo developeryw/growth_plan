@@ -59,10 +59,10 @@ export function setHint(text) {
   $('hint').textContent = text;
 }
 
-// 앉아 있을 때만 [서기] (로비에서는 [게임 고르기]도) 버튼을 보여 준다
-export function showSeatButtons(show, withMenu = false) {
-  $('stand-btn').hidden = !show;
-  $('menu-btn').hidden = !(show && withMenu);
+// 앉아 있을 때 로비에서만 [게임 고르기]·[서기] 버튼을 보여 준다 (방에서는 E 키로만 일어난다)
+export function showSeatButtons(stand, menu = false) {
+  $('stand-btn').hidden = !stand;
+  $('menu-btn').hidden = !menu;
 }
 
 export function setStatus(text) {

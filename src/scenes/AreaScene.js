@@ -497,7 +497,7 @@ export default class AreaScene extends Phaser.Scene {
       this.seatMarker.setVisible(false);
       this.stopWalk();
       hud.setHint(SIT_HINT);
-      hud.showSeatButtons(true, this.hasSeatMenu);
+      hud.showSeatButtons(this.hasStandButton, this.hasSeatMenu);
       this.onSat(seat);
     } else if (this.nearThing) {
       this.nearThing.action();
