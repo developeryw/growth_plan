@@ -1267,11 +1267,11 @@
    "name": "lobby",
    "image": "../tilesets/lobby.png",
    "imagewidth": 128,
-   "imageheight": 112,
+   "imageheight": 128,
    "tilewidth": 16,
    "tileheight": 16,
    "columns": 8,
-   "tilecount": 56,
+   "tilecount": 64,
    "margin": 0,
    "spacing": 0,
    "tiles": [
@@ -1637,6 +1637,66 @@
     },
     {
      "id": 55,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 56,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 57,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 58,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 59,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 60,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 61,
      "properties": [
       {
        "name": "collides",

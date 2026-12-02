@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import PreloadScene from './scenes/PreloadScene.js';
 import LobbyScene from './scenes/LobbyScene.js';
 import RoomScene from './scenes/RoomScene.js';
+import ShowcaseScene from './scenes/ShowcaseScene.js';
 import { connect } from './net/firebase.js';
 import Session from './net/Session.js';
 import { getProfile, saveProfile } from './data/profile.js';
@@ -54,7 +55,7 @@ async function boot() {
         g.registry.set('profile', profile);
       },
     },
-    scene: [PreloadScene, LobbyScene, RoomScene],
+    scene: [PreloadScene, LobbyScene, RoomScene, ShowcaseScene],
   });
   window.__game = game; // 브라우저 콘솔에서 상태를 살펴볼 때 사용
 }

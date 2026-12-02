@@ -9,6 +9,7 @@ import { openAvatarDialog } from '../ui/avatarDialog.js';
 import { GAME_BY_ID } from '../ui/gameMenu.js';
 import { REACTIONS, AFK_MS } from '../data/reactions.js';
 import * as hud from '../ui/hud.js';
+import { setIconText } from '../ui/icons.js';
 import { buildWalkGrid, findPath, nearestWalkable } from './pathfind.js';
 
 const SIT_DISTANCE = 20; // 이 거리(px) 안에 있는 좌석에 앉을 수 있다
@@ -44,13 +45,11 @@ export default class AreaScene extends Phaser.Scene {
 
     const map = this.make.tilemap({ key: mapKey });
     const tiles = map.addTilesetImage('lobby', 'lobby-tiles');
-    this.solidLayers = [];
-    for (const { name } of map.layers) {
-      const layer = map.createLayer(name, tiles);
-      // Tiled에서 collides=true 로 표시한 타일은 지나갈 수 없다
-      layer.setCollisionByProperty({ collides: true });
-      this.solidLayers.push(layer);
-    }
+    this.layers = Object.fromEntries(map.layers.map(({ name }) => [name, map.createLayer(name, tiles)]));
+    this.decorateMap(map); // 장면마다 맵에 더 놓을 것 (예: 전시관 오락기)
+    this.solidLayers = Object.values(this.layers);
+    // Tiled에서 collides=true 로 표시한 타일은 지나갈 수 없다
+    for (const layer of this.solidLayers) layer.setCollisionByProperty({ collides: true });
     this.mapSize = { w: map.widthInPixels, h: map.heightInPixels };
     this.walkGrid = buildWalkGrid(map, this.solidLayers); // 클릭 이동 길찾기용
     this.path = null;
@@ -128,7 +127,7 @@ export default class AreaScene extends Phaser.Scene {
       onLoaded: () => this.onPlayersLoaded(),
       onChat: (msg, isNew) => this.showChat(msg, isNew),
     });
-    this.net.start({ ...this.lastSent, reaction: null, reactionAt: 0, playing: null, ...extraState });
+    this.net.start({ ...this.lastSent, reaction: null, reactionAt: 0, playing: null, ...extraState }).catch((err) => console.error(err));
   }
 
   shutdownArea() {
@@ -156,6 +155,7 @@ export default class AreaScene extends Phaser.Scene {
   }
 
   // ── 하위 장면이 필요하면 바꾸는 부분 ──
+  decorateMap() {}
   areaLabel() {
     return '접속됨';
   }
@@ -532,6 +532,23 @@ export default class AreaScene extends Phaser.Scene {
       cam.setBounds(0, 0, this.mapSize.w, this.mapSize.h);
       cam.startFollow(this.player.anchor, true);
     }
+  }
+
+  // 맵 위에 띄우는 HTML 이름표 (장면이 끝나면 지운다)
+  makeLabel(className, text, iconName) {
+    const el = document.createElement('div');
+    el.className = className;
+    if (iconName) setIconText(el, iconName, text);
+    else el.textContent = text;
+    document.getElementById('tags').appendChild(el);
+    this.cleanups.push(() => el.remove());
+    return el;
+  }
+
+  // 이름표를 맵 위 (x, y) 지점에 맞춘다 (매 프레임)
+  placeLabel(el, x, y) {
+    const p = this.toScreen(x, y);
+    el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
   }
 
   // 월드 좌표 → 화면 좌표 (HTML 이름표 등을 맵 위에 띄울 때)

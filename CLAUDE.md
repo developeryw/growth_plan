@@ -92,6 +92,13 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 boardgames.zone/ko, yesnodetective.com/ko, ko.puzzle-loop.com, semantle-ko.newsjel.ly,
 newmantle.kr, quoridorgame.com/ko/wall-go/, murdoku.com/ko, devil.haplate.com, quoridorgame.com/ko
 
+### 게임 전시관 (로비 위쪽 벽 입구)
+- 교육반이 만든 게임(1인 1게임, 2개 만든 사람도 있음)을 조별로 전시. 기존 보드게임 목록과 별도.
+- 별도 Scene(`ShowcaseScene`): 조별 부스 6개, 부스마다 오락기 최대 8대(조마다 색 다름). 인원 제한 없음, 혼자 모드에서도 구경 가능.
+- 오락기 앞 E 또는 클릭 → 소개 카드(제목·조·만든 사람·소개·스크린샷) → [플레이]로 새 탭. 링크가 없으면 "링크 준비 중".
+- 목록은 `src/data/showcase.json`(`teams`: 조 이름, `games`: `{team, title, maker, url, desc, image?}`)에서 관리. 게임 링크는 구글 AI 스튜디오 공유 링크.
+- 방·전시관 문을 지나면 "들어가시겠습니까?/나가시겠습니까?" 확인창.
+
 ### 관리자·건의
 - `admins/{uid}: true`는 Firebase 콘솔에서 수동 지정. 관리자 화면 주소는 `사이트주소/admin/` (관리자가 아니면 그 브라우저의 uid와 지정 방법을 보여 준다).
 - `/admin` 화면: 접속자 수, 방 상태, 닉네임 강제 변경, 게시물 삭제.
@@ -103,11 +110,13 @@ config/entryCode            읽기·쓰기 불가 (콘솔에서만 수정)
 admins/{uid}
 members/{uid}               사용자가 입력한 입장 코드
 users/{uid}                 { name, gender, color }
-presence/{uid}              { area: "lobby" | "room1"..., tabId, at }
+presence/{uid}              { area: "lobby" | "showcase" | "room1"..., tabId, at }
 lobby/roomMembers/{n}/{uid} true — 로비 문 위 인원 표시용 거울 데이터 (창 닫으면 자동 삭제)
 lobby/roomLocks/{n}         true/false — 로비 문 위 잠금 표시용
 lobby/players/{uid}         { x, y, dir, moving, seat, bubble, reaction }
 lobby/chat/{id}
+showcase/players/{uid}      게임 전시관 안 위치 (로비와 같은 형식)
+showcase/chat/{id}
 rooms/{1-4}/                { host, locked, state, game: {id, url, at}, invite: {type, value},
                               players/{uid}, votes/{uid}, chat/{id} }
 board/posts/{id}            { image, name, date, createdAt }

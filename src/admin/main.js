@@ -9,7 +9,7 @@ import '../ui/pixel.css';
 import '../ui/icons.css';
 
 const $ = (id) => document.getElementById(id);
-const AREA_NAMES = { lobby: '로비', room1: '방 1', room2: '방 2', room3: '방 3', room4: '방 4' };
+const AREA_NAMES = { lobby: '로비', showcase: '게임 전시관', room1: '방 1', room2: '방 2', room3: '방 3', room4: '방 4' };
 
 function el(tag, props = {}, children = []) {
   const e = document.createElement(tag);

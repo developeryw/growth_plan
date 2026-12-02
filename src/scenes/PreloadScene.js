@@ -12,6 +12,7 @@ export default class PreloadScene extends Phaser.Scene {
     // 앞에 '/'를 붙이지 않아야 GitHub Pages 하위 주소에서도 파일을 찾는다
     this.load.tilemapTiledJSON('lobby-map', assetUrl('assets/maps/lobby.json'));
     this.load.tilemapTiledJSON('room-map', assetUrl('assets/maps/room.json'));
+    this.load.tilemapTiledJSON('showcase-map', assetUrl('assets/maps/showcase.json'));
     this.load.image('lobby-tiles', assetUrl('assets/tilesets/lobby.png'));
     // 같은 타일 그림을 한 칸씩 잘라 쓸 수 있게도 불러 둔다 (콜라·팝콘 등)
     this.load.spritesheet('tile-sprites', assetUrl('assets/tilesets/lobby.png'), { frameWidth: 16, frameHeight: 16 });

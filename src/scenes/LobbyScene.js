@@ -7,7 +7,7 @@ import { openBoard } from '../ui/boardUi.js';
 import { openFeedback } from '../ui/feedbackUi.js';
 import * as hud from '../ui/hud.js';
 import { ask } from '../ui/ask.js';
-import { icon, setIconText } from '../ui/icons.js';
+import { icon } from '../ui/icons.js';
 
 const DOOR_DEPTH = 6; // 문 안쪽으로 이만큼(px) 걸어 들어가면 입장
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -23,9 +23,11 @@ export default class LobbyScene extends AreaScene {
     super('lobby');
   }
 
-  // data.fromRoom: 방에서 나왔다면 그 방 번호 (그 문 앞에서 시작), data.notice: 띄울 안내
+  // data.fromRoom: 방에서 나왔다면 그 방 번호 (그 문 앞에서 시작), data.fromShowcase: 전시관에서 나옴
+  // data.notice: 띄울 안내
   init(data) {
     this.fromRoom = data?.fromRoom ?? null;
+    this.fromShowcase = Boolean(data?.fromShowcase);
     this.notice = data?.notice ?? null;
   }
 
@@ -36,20 +38,23 @@ export default class LobbyScene extends AreaScene {
     this.playing = null;
     this.boardOpen = false;
 
-    // 단체 게임방 문
-    this.doors = this.objects
-      .filter((o) => o.type === 'door')
-      .map((o) => {
-        const [dx, dy] = DIR_VEC[o.props.facing];
-        return {
-          room: o.props.room,
-          facing: o.props.facing,
-          rect: { x: o.x, y: o.y, w: o.width, h: o.height },
-          // 문 앞 한 칸 (방에서 나오면 여기 선다)
-          spawn: { x: o.x + o.width / 2 + dx * 16, y: o.y + o.height / 2 + dy * 16 + 3 },
-          label: this.makeDoorLabel(o.props.room),
-        };
-      });
+    // 단체 게임방 문 4개 + 게임 전시관 입구
+    const doorOf = (o, label) => {
+      const [dx, dy] = DIR_VEC[o.props.facing];
+      // 위쪽 벽 문은 문 위 이름표와 내 이름표가 겹치지 않게 조금 더 아래에 선다
+      const step = o.props.facing === 'down' ? 28 : 16;
+      return {
+        room: o.props.room ?? null,
+        facing: o.props.facing,
+        rect: { x: o.x, y: o.y, w: o.width, h: o.height },
+        // 문 앞 한 칸 (방에서 나오면 여기 선다)
+        spawn: { x: o.x + o.width / 2 + dx * step, y: o.y + o.height / 2 + dy * step + 3 },
+        label,
+      };
+    };
+    this.doors = this.objects.filter((o) => o.type === 'door').map((o) => doorOf(o, this.makeDoorLabel(o.props.room)));
+    const sd = this.objectByName('showcase-door');
+    this.showcaseDoor = doorOf(sd, this.makeLabel('door-label showcase', '게임 전시관', 'arcade'));
 
     // 게시판: 클릭하거나 근처에서 E
     const b = this.objectByName('board');
@@ -67,8 +72,8 @@ export default class LobbyScene extends AreaScene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.openFeedback());
 
-    // 시작 위치: 처음이면 입구, 방에서 나왔으면 그 방 문 앞
-    const door = this.doors.find((d) => d.room === this.fromRoom);
+    // 시작 위치: 처음이면 입구, 방·전시관에서 나왔으면 그 문 앞
+    const door = this.fromShowcase ? this.showcaseDoor : this.doors.find((d) => d.room === this.fromRoom);
     const spawn = door ? door.spawn : this.objectByName('spawn');
     this.createMe(spawn.x, spawn.y, door ? door.facing : 'up');
     this.startNet('lobby');
@@ -84,17 +89,6 @@ export default class LobbyScene extends AreaScene {
   // ── 문 위 "방 1 · 3/6 (자물쇠)" 표시 ──
   makeDoorLabel() {
     return this.makeLabel('door-label', '');
-  }
-
-  // 맵 위에 띄우는 HTML 이름표
-  makeLabel(className, text, iconName) {
-    const el = document.createElement('div');
-    el.className = className;
-    if (iconName) setIconText(el, iconName, text);
-    else el.textContent = text;
-    document.getElementById('tags').appendChild(el);
-    this.cleanups.push(() => el.remove());
-    return el;
   }
 
   // ── 게시판 ──
@@ -168,27 +162,45 @@ export default class LobbyScene extends AreaScene {
       const tp = this.toScreen(thing.x + thing.w / 2, thing.y);
       thing.label.style.transform = `translate(${Math.round(tp.x)}px, ${Math.round(tp.y)}px)`;
     }
-    for (const d of this.doors) {
-      const p = this.toScreen(d.rect.x + d.rect.w / 2, d.rect.y);
-      d.label.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
-    }
+    for (const d of [...this.doors, this.showcaseDoor]) this.placeLabel(d.label, d.rect.x + d.rect.w / 2, d.rect.y);
     if (this.entering || this.player.isSitting) return;
     const { x, y } = this.player.feet;
     const { vx, vy } = this.moveDir;
-    for (const d of this.doors) {
-      const [fx, fy] = DIR_VEC[d.facing]; // 문에서 방 안쪽을 보는 방향 → 들어갈 때는 반대로 걷는다
+    for (const d of [...this.doors, this.showcaseDoor]) {
+      const [fx, fy] = DIR_VEC[d.facing]; // 문에서 로비 쪽을 보는 방향 → 들어갈 때는 반대로 걷는다
       const r = d.rect;
       const inside =
         x >= r.x - (fx < 0 ? DOOR_DEPTH : 0) &&
         x <= r.x + r.w + (fx > 0 ? DOOR_DEPTH : 0) &&
-        y >= r.y &&
-        y <= r.y + r.h;
-      const walkingIn = vx === -fx && fx !== 0;
+        y >= r.y - (fy < 0 ? DOOR_DEPTH : 0) &&
+        y <= r.y + r.h + (fy > 0 ? DOOR_DEPTH : 0);
+      const walkingIn = (fx !== 0 && vx === -fx) || (fy !== 0 && vy === -fy);
       if (inside && walkingIn) {
-        this.enterRoom(d);
+        if (d === this.showcaseDoor) this.enterShowcase();
+        else this.enterRoom(d);
         return;
       }
     }
+  }
+
+  // 게임 전시관: 인원 제한이 없으므로 묻고 바로 들어간다 (혼자 모드에서도 구경 가능)
+  async enterShowcase() {
+    const door = this.showcaseDoor;
+    this.entering = true;
+    this.stopWalk();
+    this.player.move(0, 0);
+    this.setTyping(true);
+    const yes = await ask('게임 전시관에 들어가시겠습니까?', '들어가기', '아니요');
+    this.setTyping(false);
+    if (!this.sys.isActive()) return;
+    if (!yes) {
+      this.player.teleport(door.spawn.x, door.spawn.y);
+      this.entering = false;
+      return;
+    }
+    this.leaving = true;
+    await this.net?.leave().catch((err) => console.error(err));
+    this.fadeTo('showcase');
   }
 
   async enterRoom(door) {

@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 6,
- "nextobjectid": 20,
+ "nextobjectid": 21,
  "layers": [
   {
    "id": 1,
@@ -1212,8 +1212,8 @@
     4,
     5,
     4,
-    4,
-    4,
+    63,
+    64,
     4,
     5,
     6,
@@ -2712,6 +2712,24 @@
        "value": 4
       }
      ]
+    },
+    {
+     "id": 20,
+     "name": "showcase-door",
+     "type": "showcase-door",
+     "x": 320,
+     "y": 16,
+     "width": 32,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "down"
+      }
+     ]
     }
    ],
    "x": 0,
@@ -2726,11 +2744,11 @@
    "name": "lobby",
    "image": "../tilesets/lobby.png",
    "imagewidth": 128,
-   "imageheight": 112,
+   "imageheight": 128,
    "tilewidth": 16,
    "tileheight": 16,
    "columns": 8,
-   "tilecount": 56,
+   "tilecount": 64,
    "margin": 0,
    "spacing": 0,
    "tiles": [
@@ -3096,6 +3114,66 @@
     },
     {
      "id": 55,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 56,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 57,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 58,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 59,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 60,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 61,
      "properties": [
       {
        "name": "collides",

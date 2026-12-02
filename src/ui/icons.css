@@ -25,7 +25,8 @@
 .ico-door { background-position: calc(-80px * var(--s, 1)) calc(-32px * var(--s, 1)); }
 .ico-pencil { background-position: calc(-96px * var(--s, 1)) calc(-32px * var(--s, 1)); }
 .ico-wrench { background-position: calc(-112px * var(--s, 1)) calc(-32px * var(--s, 1)); }
-.ico-dot { background-position: calc(0px * var(--s, 1)) calc(-48px * var(--s, 1)); }
+.ico-arcade { background-position: calc(0px * var(--s, 1)) calc(-48px * var(--s, 1)); }
+.ico-dot { background-position: calc(-16px * var(--s, 1)) calc(-48px * var(--s, 1)); }
 /* 방장 이름 앞 왕관 */
 .tag.host .name::before { content: ''; display: inline-block; width: 16px; height: 16px; margin-right: 2px; vertical-align: -4px;
   background: url('/assets/icons.png') no-repeat -48px -16px; background-size: 128px auto; image-rendering: pixelated; }

@@ -28,6 +28,15 @@
         margin: -22px 0 0 0; translate: -50% 0; padding: 1px 6px; border-radius: 6px;
         background: rgba(122, 31, 43, 0.92); color: #ffe9b0; font-size: 12px; font-family: Galmuri11, sans-serif; border: 1px solid #d4ad3a;
       }
+      .door-label.showcase { background: rgba(58, 31, 90, 0.92); color: #f3e3ff; border-color: #a070d0; }
+      .machine-label {
+        position: absolute; left: 0; top: 0; white-space: nowrap; margin: -22px 0 0 0; translate: -50% 0; padding: 1px 6px; border-radius: 6px;
+        background: #fffdf5; color: #2a1a0e; font-size: 12px; font-family: Galmuri11, sans-serif; box-shadow: 0 1px 0 rgba(0,0,0,.3); pointer-events: none;
+      }
+      #showcase-image { display: block; width: 100%; max-height: 240px; object-fit: contain; margin: 0 0 12px; background: #140f1c; image-rendering: auto; }
+      #showcase-desc { color: #f3e3c3; white-space: pre-wrap; }
+      #showcase-note { margin-bottom: 0; font-size: 12px; }
+      #showcase-play:disabled { background: #4a3322; color: #9a8a70; cursor: default; }
       .door-label.full { background: rgba(60, 60, 60, 0.92); color: #ddd; border-color: #888; }
       .tag .bubble {
         width: max-content; max-width: 220px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
@@ -55,7 +64,7 @@
       #menu-btn { pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 1px solid #d4ad3a; border-radius: 6px;
         background: transparent; color: #d4ad3a; font: bold 12px Galmuri11, sans-serif; }
       #menu-btn[hidden], #notice[hidden], #games[hidden],
-      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #toast[hidden],
+      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #showcase-card[hidden], #showcase-image[hidden], #showcase-desc[hidden], .machine-label[hidden], #toast[hidden],
       #room-bar button[hidden] { display: none; }
 
       /* 알림 토스트 */
@@ -342,6 +351,19 @@
         <p>방장이 나가려면 다음 방장을 정해야 해요.</p>
         <div id="delegate-list"></div>
         <div class="actions"><button type="button" id="delegate-cancel">취소 (방에 남기)</button></div>
+      </div>
+    </div>
+    <div id="showcase-card" class="modal" tabindex="-1" hidden>
+      <div class="panel">
+        <h2><i class="ico ico-arcade" aria-hidden="true"></i> <span id="showcase-title"></span></h2>
+        <p id="showcase-maker"></p>
+        <img id="showcase-image" hidden />
+        <p id="showcase-desc"></p>
+        <p id="showcase-note"></p>
+        <div class="actions">
+          <button type="button" id="showcase-close">닫기</button>
+          <button type="button" id="showcase-play" class="primary">▶ 플레이</button>
+        </div>
       </div>
     </div>
     <div id="ask" class="modal" tabindex="-1" hidden>

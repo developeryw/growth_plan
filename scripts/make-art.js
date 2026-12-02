@@ -469,6 +469,54 @@ function mailbox() {
   return im;
 }
 
+// 오락기 (게임 전시관). 조마다 몸체 색이 다르다: [어두운 테두리, 몸체, 밝은 면]
+const ARCADE_COLORS = [
+  ['#5a1620', '#b03a3a', '#d86060'], // 1조 빨강
+  ['#5a3a10', '#c98a2c', '#e8b050'], // 2조 주황
+  ['#1f4a1f', '#3f8a3a', '#68b860'], // 3조 초록
+  ['#1a2f5a', '#2f5fa8', '#5a8ad8'], // 4조 파랑
+  ['#3a1f5a', '#7a4aa8', '#a070d0'], // 5조 보라
+  ['#5a1f45', '#b04a8a', '#d878b0'], // 6조 분홍
+];
+function arcade(team) {
+  const [edge, body, light] = ARCADE_COLORS[team];
+  const im = new Img(T, T);
+  im.ellipse(8, 15, 7, 1.5, SHADOW);
+  im.rect(2, 0, 12, 15, edge); // 몸체 테두리
+  im.rect(3, 1, 10, 13, body);
+  im.rect(3, 1, 10, 2, light); // 위쪽 간판
+  im.rect(5, 1, 6, 1, '#fff6c0');
+  im.rect(4, 4, 8, 5, '#10141c'); // 화면
+  im.rect(5, 5, 6, 3, '#2a6a8a');
+  im.rect(5, 5, 2, 1, '#8fe0ff');
+  im.px(9, 6, '#f7d04a');
+  im.px(7, 7, '#e04848');
+  im.rect(2, 10, 12, 3, edge); // 조작판
+  im.rect(3, 10, 10, 2, light);
+  im.rect(5, 9, 1, 2, '#2b1d14'); // 조이스틱
+  im.px(5, 9, '#e04848');
+  im.px(9, 11, '#f7d04a'); // 버튼
+  im.px(11, 11, '#4f9be8');
+  return im;
+}
+
+// 로비 위쪽 벽의 게임 전시관 입구 (두 칸짜리, 보라색 네온 테두리)
+function galleryDoor(right) {
+  const im = new Img(T, T);
+  im.rect(0, 0, T, T, '#3a2717');
+  im.rect(0, 3, T, 13, '#140f1c'); // 어두운 문간
+  im.rect(0, 2, T, 1, '#a070d0'); // 네온 테두리
+  im.rect(0, 3, 2, 13, '#7a4aa8');
+  im.rect(1, 3, 1, 13, '#c9a0f0');
+  for (let x = 4; x < T; x += 4) im.px(x, 0, '#f7d04a'); // 간판 전구
+  im.rect(3, 6, 13, 1, '#241a30'); // 안쪽 오락기 그림자
+  im.rect(5, 8, 3, 6, '#2f2440');
+  im.rect(11, 8, 3, 6, '#2f2440');
+  im.px(6, 9, '#8fe0ff');
+  im.px(12, 9, '#f7d04a');
+  return right ? mirror(im) : im;
+}
+
 const TILES = [
   ['floorA', () => floor(0)],
   ['floorB', () => floor(2)],
@@ -526,6 +574,9 @@ const TILES = [
   ['corkM2', () => corkBoard(1, 2), true],
   ['corkR', () => corkBoard(2, 0), true],
   ['mailbox', mailbox, true],
+  ...ARCADE_COLORS.map((_, i) => [`arcade${i + 1}`, () => arcade(i), true]),
+  ['galleryDoorL', () => galleryDoor(false)],
+  ['galleryDoorR', () => galleryDoor(true)],
 ];
 const COLS = 8;
 const GID = Object.fromEntries(TILES.map(([name], i) => [name, i + 1]));
@@ -771,6 +822,9 @@ function buildMap(tilesetImg) {
     [W - 1, 13, 4, 'left'],
   ];
   for (const [x, y, , facing] of roomDoors) set(wallsL, x, y, facing === 'right' ? 'curtainL' : 'curtainR');
+  // 게임 전시관 입구 (위쪽 벽 20~21열)
+  set(wallsL, 20, 1, 'galleryDoorL');
+  set(wallsL, 21, 1, 'galleryDoorR');
 
   // 가운데 러그 (10~16열, 8~12행)
   for (let y = 8; y <= 12; y++)
@@ -840,6 +894,8 @@ function buildMap(tilesetImg) {
         { name: 'room', type: 'int', value: room },
       ],
     })),
+    // 게임 전시관 입구: facing = 전시관에서 나왔을 때 바라보는 방향
+    tiledObject(objId++, 'showcase-door', 'showcase-door', 20 * T, 1 * T, 2 * T, T, { facing: 'down' }),
   ];
 
   writeMap('lobby', W, H, [
@@ -926,6 +982,59 @@ function buildRoomMap(tilesetImg) {
     ['walls', wallsL],
     ['furniture', furnL],
     ['tabletop', topL],
+  ], objects, tilesetImg);
+}
+
+// 게임 전시관: 조별 부스 6개(위 3, 아래 3), 부스마다 오락기 자리 8칸
+// 오락기는 맵에 그려 두지 않고, 게임 목록(src/data/showcase.json)을 보고 장면에서 놓는다.
+function buildShowcaseMap(tilesetImg) {
+  const W = 30, H = 20;
+  const grid = () => new Array(W * H).fill(0);
+  const floorL = grid(), rugL = grid(), wallsL = grid(), furnL = grid();
+  const set = (layer, x, y, name) => (layer[y * W + x] = GID[name]);
+
+  for (let y = 1; y < H; y++)
+    for (let x = 1; x < W - 1; x++) set(floorL, x, y, (x * 3 + y * 5) % 7 === 0 ? 'floorB' : 'floorA');
+  for (let x = 0; x < W; x++) {
+    set(wallsL, x, 0, 'wallTop');
+    set(wallsL, x, H - 1, 'wallTop');
+    if (x > 0 && x < W - 1) set(wallsL, x, 1, 'wallFace');
+  }
+  for (let y = 0; y < H; y++) {
+    set(wallsL, 0, y, 'wallTop');
+    set(wallsL, W - 1, y, 'wallTop');
+  }
+  for (const x of [1, 10, 19, 28]) set(wallsL, x, 1, 'lamp');
+  set(wallsL, 14, H - 1, 'exitL');
+  set(wallsL, 15, H - 1, 'exitR');
+  set(rugL, 14, H - 2, 'doormat');
+  set(rugL, 15, H - 2, 'doormat');
+
+  // 부스: 왼쪽 위 칸(x, y)부터 가로 8칸. 첫 줄에 오락기, 그 아래 3줄은 구경하는 자리(러그)
+  const booths = [
+    [2, 2], [11, 2], [20, 2],
+    [2, 10], [11, 10], [20, 10],
+  ];
+  for (const [bx, by] of booths)
+    for (let y = by; y <= by + 3; y++)
+      for (let x = bx; x <= bx + 7; x++) {
+        const v = y === by ? 'T' : y === by + 3 ? 'B' : '';
+        const h = x === bx ? 'L' : x === bx + 7 ? 'R' : '';
+        set(rugL, x, y, 'rug' + (v + h || 'C'));
+      }
+  for (const [x, y] of [[1, 8], [28, 8], [1, 18], [28, 18]]) set(furnL, x, y, 'plant');
+
+  let id = 1;
+  const objects = [
+    tiledObject(id++, 'spawn', 'spawn', 15 * T, (H - 2) * T + 12, 0, 0),
+    tiledObject(id++, 'exit', 'exit', 14 * T, (H - 1) * T, 2 * T, T),
+    ...booths.map(([bx, by], i) => tiledObject(id++, `booth-${i + 1}`, 'booth', bx * T, by * T, 8 * T, T, { team: i + 1, arcade: GID[`arcade${i + 1}`] })),
+  ];
+  writeMap('showcase', W, H, [
+    ['floor', floorL],
+    ['rug', rugL],
+    ['walls', wallsL],
+    ['furniture', furnL],
   ], objects, tilesetImg);
 }
 
@@ -1232,6 +1341,18 @@ const ICONS = {
     im.px(4, 11, IC.w);
     return im;
   },
+  arcade: () => {
+    const im = new Img(T, T);
+    im.rect(3, 1, 10, 14, IC.m);
+    im.rect(3, 1, 10, 2, IC.p);
+    outline(im);
+    im.rect(5, 4, 6, 5, IK);
+    im.rect(6, 5, 4, 3, IC.c);
+    im.rect(4, 10, 8, 2, IC.p);
+    im.px(6, 9, IC.r);
+    im.px(9, 11, IC.y);
+    return im;
+  },
   dot: () => {
     const im = new Img(T, T);
     im.ellipse(8, 8, 4, 4, IC.l);
@@ -1283,7 +1404,7 @@ const tilesetImg = buildTileset();
 buildIcons();
 buildCharacters();
 const force = process.argv.includes('--force-map');
-for (const [name, build] of [['lobby', buildMap], ['room', buildRoomMap]]) {
+for (const [name, build] of [['lobby', buildMap], ['room', buildRoomMap], ['showcase', buildShowcaseMap]]) {
   if (!fs.existsSync(OUT(`maps/${name}.json`)) || force) build(tilesetImg);
   else console.log(`${name} 맵은 이미 있어서 건너뜀 (덮어쓰려면 --force-map)`);
 }

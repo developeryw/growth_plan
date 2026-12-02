@@ -20,6 +20,8 @@ export function ask(text, yesText = '네', noText = '아니요') {
   return new Promise((resolve) => {
     finish = (answer) => {
       finish = null;
+      // 숨긴 창 안에 키보드 초점이 남으면 방향키가 게임으로 가지 않으므로 초점을 빼 준다
+      if (m.contains(document.activeElement)) document.activeElement.blur();
       m.hidden = true;
       resolve(answer);
     };

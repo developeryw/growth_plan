@@ -68,6 +68,30 @@
         }
       }
     },
+    "showcase": {
+      "players": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "y": {
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+      "chat": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && (!newData.exists() || (!data.exists() && newData.child('uid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['uid', 'name', 'text', 'at'])",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          }
+        }
+      }
+    },
     "rooms": {
       "$n": {
         ".read": "auth != null",
