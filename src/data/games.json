@@ -1,6 +1,6 @@
 [
   { "id": "boardgames-zone", "name": "보드게임존", "url": "https://boardgames.zone/ko", "mode": "both", "join": "invite-link", "players": "2+" },
-  { "id": "yesno-detective", "name": "예스노 탐정", "url": "https://yesnodetective.com/ko", "mode": "both", "join": "invite-link", "players": "2+" },
+  { "id": "yesno-detective", "name": "예스노 탐정", "url": "https://yesnodetective.com/ko", "mode": "both", "join": "same-url", "players": "2+", "groupNote": "모두 사이트를 연 뒤, 방장이 방을 만들고 참가 코드를 채팅으로 알려 주세요. 팀원은 그 코드를 입력해 들어가요." },
   { "id": "puzzle-loop", "name": "질긴 고리", "url": "https://ko.puzzle-loop.com/", "mode": "solo", "join": "none", "players": "1" },
   { "id": "semantle", "name": "꼬맨틀", "url": "https://semantle-ko.newsjel.ly/", "mode": "both", "join": "same-url", "players": "2+" },
   { "id": "koomantle", "name": "꼬오맨틀", "url": "https://koo.bfy.kr/static/select.html", "mode": "both", "join": "invite-link", "players": "2+", "groupNote": "멀티 플레이 모드로 하세요 (싱글은 사람마다 단어가 달라요)" },

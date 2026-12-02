@@ -161,7 +161,7 @@ export function renderGamePanel(view, h) {
 
   if (game.join === 'url-template' || game.join === 'same-url') {
     // url-template: 방마다 새 게임방 주소, same-url: 모두 같은 문제가 나오는 사이트 → 같은 주소를 연다
-    const text = game.join === 'same-url' ? '모두 같은 사이트를 열어 함께 풀어요.' : '모두 같은 게임방 주소로 들어가요.';
+    const text = game.join === 'same-url' ? '모두 같은 사이트를 열어요.' : '모두 같은 게임방 주소로 들어가요.';
     body.push(el('p', { text }), ...(game.groupNote ? [el('p', { text: game.groupNote })] : []), openBtn('게임 열기', url));
   } else {
     // 초대 링크·QR 게임: 팀원은 사이트 첫 화면이 아니라 방장이 올린 [참가하기]로 들어간다
@@ -231,9 +231,11 @@ async function pasteQr(e, h) {
 }
 
 // ── 팀원 알림창: "방장이 ○○를 선택했어요 [게임 열기]" ──
-export function showGameModal(gameName, url) {
+export function showGameModal(gameName, url, note) {
   const m = $('game-modal');
   $('game-modal-text').textContent = `방장이 ${gameName}을(를) 선택했어요`;
+  // 게임별 안내(games.json의 groupNote)가 있으면 함께 보여 준다
+  $('game-modal-desc').textContent = note ? `버튼을 누르면 새 탭에서 게임이 열려요. ${note}` : '버튼을 누르면 새 탭에서 게임이 열려요.';
   const close = () => {
     hideModal(m);
     m.removeEventListener('close', close);

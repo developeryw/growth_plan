@@ -294,7 +294,7 @@ export default class RoomScene extends AreaScene {
     }
     // '자동 열기'를 켰으면 바로 열어 보고, 브라우저가 막으면 알림창으로 대신한다
     if (getAutoOpen() && openGameTab(game.url)) return;
-    roomUi.showGameModal(def.name, game.url);
+    roomUi.showGameModal(def.name, game.url, def.groupNote);
   }
 
   onInvite(invite) {
