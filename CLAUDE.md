@@ -66,7 +66,7 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 - **방장 = 최초 입장자** (트랜잭션). 방장이 창을 닫으면(onDisconnect) 가장 먼저 입장한 사람이 자동 승계.
 - 방장이 `방문` 클릭 → 잠금/해제. 잠기면 입장 불가. 입장은 트랜잭션으로 "6명 미만 & 잠금 아님" 검사.
 - 키오스크 클릭 → 단체 게임 메뉴판 팝업. 모든 방 같은 목록.
-- **투표:** 각자 게임에 투표, 실시간 집계 표시. 최종 선택은 방장.
+- **투표:** 각자 원하는 게임에 투표(**여러 게임 중복 투표 가능**), 실시간 집계 표시. 최종 선택은 방장.
 - 방장 `플레이` → `rooms/{n}/game` 기록 → 방장 탭 열림, 팀원 모달(설계 결정 4).
 - 좌석에 누가 앉으면 그 앞 테이블에 콜라·팝콘(좌석마다 번갈아)이 나타나고, 일어나면 사라진다 (게임 시작과 무관).
 - **초대 링크 공유 칸**(게임 `join` 유형별, 아래 참고).
@@ -122,7 +122,7 @@ lobby/chat/{id}
 showcase/players/{uid}      게임 전시관 안 위치 (로비와 같은 형식)
 showcase/chat/{id}
 rooms/{1-4}/                { host, locked, state, game: {id, url, at}, invite: {type, value},
-                              players/{uid}, votes/{uid}, chat/{id} }
+                              players/{uid}, votes/{uid}/{gameId}: true, chat/{id} }
 board/posts/{id}            { image, name, date, createdAt }
 board/postSecrets/{id}      읽기 불가
 board/deleteTickets/{id}/{uid}

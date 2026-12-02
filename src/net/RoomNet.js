@@ -1,5 +1,5 @@
 // 단체 게임방 정보: 입장(트랜잭션), 방장, 잠금, 해산, 투표, 게임 선택, 초대 정보
-// rooms/{n}: { host, locked, state, game, invite, players/{uid}, votes/{uid}, chat/{id} }
+// rooms/{n}: { host, locked, state, game, invite, players/{uid}, votes/{uid}/{gameId}, chat/{id} }
 // 로비 사람들은 rooms/* 를 구독하지 않으므로, 문 위 인원 표시는 작은 거울 데이터를 쓴다:
 //   lobby/roomMembers/{n}/{uid}: true   (창을 닫으면 자동 삭제)
 //   lobby/roomLocks/{n}: true/false
@@ -120,8 +120,9 @@ export default class RoomNet {
   }
 
   // ── 투표·게임 ──
-  vote(gameId) {
-    return set(this.r(`votes/${this.uid}`), gameId);
+  // 한 사람이 여러 게임에 투표할 수 있다: votes/{uid}/{gameId} = true (취소하면 지움)
+  vote(gameId, on) {
+    return set(this.r(`votes/${this.uid}/${gameId}`), on ? true : null);
   }
 
   play(gameId, url) {

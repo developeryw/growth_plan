@@ -78,7 +78,7 @@ export function closeKiosk() {
   $('kiosk').dispatchEvent(new CustomEvent('close'));
 }
 
-// state: { votes: {uid: gameId}, myUid, isHost, names: {uid: name}, currentGameId }
+// state: { votes: {uid: {gameId: true}}, myUid, isHost, names: {uid: name}, currentGameId }
 export function renderKiosk(state) {
   if (!kiosk) kiosk = { state };
   kiosk.state = state;
@@ -88,14 +88,16 @@ export function renderKiosk(state) {
   list.innerHTML = '';
   $('kiosk-desc').textContent = isHost
     ? '모두의 투표를 보고 [플레이]로 최종 선택하세요.'
-    : '하고 싶은 게임에 투표하세요. 최종 선택은 방장이 해요.';
+    : '하고 싶은 게임에 모두 투표하세요 (여러 개 가능). 최종 선택은 방장이 해요.';
   if (!kiosk.games.length) {
     list.append(el('p', { class: 'empty', text: '단체 게임이 아직 없어요. games.json에 mode "group" 또는 "both"로 추가해 주세요.' }));
     return;
   }
   for (const g of kiosk.games) {
-    const voters = Object.entries(votes).filter(([, id]) => id === g.id).map(([uid]) => names[uid] || '?');
-    const mine = votes[myUid] === g.id;
+    // (예전 방식처럼 게임 id 하나만 저장된 표도 셀 수 있게)
+    const votedFor = (v) => (typeof v === 'string' ? v === g.id : Boolean(v?.[g.id]));
+    const voters = Object.entries(votes).filter(([, v]) => votedFor(v)).map(([uid]) => names[uid] || '?');
+    const mine = votedFor(votes[myUid]);
     const row = el('div', { class: 'kiosk-game' + (mine ? ' voted' : '') + (currentGameId === g.id ? ' playing' : '') }, [
       el('div', { class: 'kiosk-name' }, [
         el('b', { text: g.name }),
@@ -107,7 +109,7 @@ export function renderKiosk(state) {
         type: 'button',
         class: 'vote-btn',
         text: mine ? '투표 취소' : '투표',
-        on: { click: () => kiosk.onVote(mine ? null : g.id) },
+        on: { click: () => kiosk.onVote(g.id, !mine) },
       }),
     ]);
     if (isHost) {
@@ -183,7 +185,7 @@ export function renderGamePanel(view, h) {
   }
 
   if (isHost) {
-    body.push(el('button', { type: 'button', class: 'gp-end', text: '게임 끝 (테이블 치우기)', on: { click: () => h.onEndGame() } }));
+    body.push(el('button', { type: 'button', class: 'gp-end', text: '게임 끝', on: { click: () => h.onEndGame() } }));
   } else {
     const box = el('input', { type: 'checkbox', checked: autoOpen, on: { change: (e) => h.onAutoOpen(e.target.checked) } });
     body.push(el('label', { class: 'gp-auto' }, [box, ' 방장이 고르면 자동으로 열기']));
