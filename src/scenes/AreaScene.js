@@ -126,6 +126,7 @@ export default class AreaScene extends Phaser.Scene {
       onLeave: (uid) => this.removeRemote(uid),
       onLoaded: () => this.onPlayersLoaded(),
       onChat: (msg, isNew) => this.showChat(msg, isNew),
+      onChatRemoved: (id) => hud.removeChatLog(id),
     });
     this.net.start({ ...this.lastSent, reaction: null, reactionAt: 0, playing: null, ...extraState }).catch((err) => console.error(err));
   }
@@ -411,7 +412,7 @@ export default class AreaScene extends Phaser.Scene {
 
   showChat(msg, isNew) {
     const mine = msg.uid === (this.session?.uid ?? 'me');
-    hud.addChatLog(msg.name, msg.text, mine);
+    hud.addChatLog(msg.name, msg.text, mine, msg.id);
     if (!isNew) return;
     const speaker = mine ? this.player : this.remotes.get(msg.uid)?.player;
     speaker?.say(msg.text);

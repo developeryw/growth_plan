@@ -64,6 +64,27 @@ async function main() {
   watchFeedback();
   $('load-users').onclick = loadAllUsers;
   $('load-posts').onclick = loadPosts;
+  $('clear-lobby-chat').onclick = () => clearChat('lobby/chat', '로비');
+  $('clear-showcase-chat').onclick = () => clearChat('showcase/chat', '게임 전시관');
+}
+
+// ── 채팅 지우기 ──
+// 메시지를 하나씩 지운다 (보안 규칙이 메시지 단위 삭제만 허용하므로, 한 번의 update로 각 메시지를 null로)
+async function clearChat(path, label) {
+  const info = $('chat-info');
+  const keys = Object.keys((await get(ref(db, path))).val() || {});
+  if (!keys.length) {
+    info.textContent = `${label} 채팅이 이미 비어 있어요.`;
+    return;
+  }
+  if (!confirm(`${label} 채팅 ${keys.length}개를 모두 지울까요? 되돌릴 수 없어요.`)) return;
+  try {
+    await update(ref(db, path), Object.fromEntries(keys.map((k) => [k, null])));
+    info.textContent = `${label} 채팅 ${keys.length}개를 지웠어요.`;
+  } catch (err) {
+    console.error(err);
+    info.textContent = `${label} 채팅을 지우지 못했어요. (${err.code || err.message})`;
+  }
 }
 
 // ── 접속자 ──

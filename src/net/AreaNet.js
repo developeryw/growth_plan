@@ -59,7 +59,10 @@ export default class AreaNet {
     // 처음 불러오는 채팅(지난 대화)은 말풍선 없이 기록에만 보여 준다
     let loaded = false;
     const chatQuery = query(ref(this.db, this.chatPath), limitToLast(CHAT_KEEP));
-    this.unsubs.push(onChildAdded(chatQuery, (s) => this.h.onChat({ id: s.key, ...s.val() }, loaded)));
+    this.unsubs.push(
+      onChildAdded(chatQuery, (s) => this.h.onChat({ id: s.key, ...s.val() }, loaded)),
+      onChildRemoved(chatQuery, (s) => this.h.onChatRemoved?.(s.key)),
+    );
     get(chatQuery).then(() => (loaded = true));
   }
 

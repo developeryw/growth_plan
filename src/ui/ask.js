@@ -6,6 +6,16 @@ let finish = null;
 m.addEventListener('keydown', (e) => {
   e.stopPropagation(); // 누른 키가 게임으로 넘어가지 않게
   if (e.key === 'Escape') finish?.(false);
+  // 방향키: ←·↑ = 아니요, →·↓ = 네 (Enter로 정한다).
+  // 문으로 걸어 들어가며 누르고 있던 키가 계속 반복돼도 바뀌지 않도록, 새로 누른 키만 받는다.
+  if (e.repeat) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    $('ask-no').focus();
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    $('ask-yes').focus();
+  }
 });
 $('ask-yes').onclick = () => finish?.(true);
 $('ask-no').onclick = () => finish?.(false);

@@ -63,10 +63,13 @@ export default class RoomScene extends AreaScene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.openKiosk());
 
-    // 게임이 시작되면 테이블에 놓이는 콜라·팝콘
-    this.props = this.objects
-      .filter((o) => o.type === 'prop')
-      .map((o) => this.add.image(o.x, o.y, 'tile-sprites', o.props.frame).setDepth(5).setVisible(false));
+    // 좌석마다 앞 테이블에 콜라·팝콘 (번갈아). 누가 앉으면 나타나고 일어나면 사라진다
+    const frames = this.objects.filter((o) => o.type === 'prop').map((o) => o.props.frame); // [콜라, 팝콘]
+    const DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    this.snacks = this.seats.map((seat, i) => {
+      const [dx, dy] = DIR[seat.facing]; // 앉은 사람이 바라보는 쪽 = 테이블
+      return { seatId: seat.id, img: this.add.image(seat.cx + dx * 12, seat.cy + dy * 12, 'tile-sprites', frames[i % frames.length]).setDepth(5).setVisible(false) };
+    });
 
     const ex = this.objectByName('exit');
     this.exitRect = { x: ex.x, y: ex.y, w: ex.width, h: ex.height };
@@ -248,7 +251,6 @@ export default class RoomScene extends AreaScene {
     this.loaded.game = true;
     const prev = this.game;
     this.game = game;
-    this.props.forEach((p) => p.setVisible(Boolean(game)));
     this.renderAll();
     // 방장이 새로 고른 게임 → 팀원에게 알림 (처음 들어왔을 때 이미 진행 중인 게임은 패널에만 표시)
     if (first || !game || this.isHost || prev?.at === game.at) return;
@@ -308,6 +310,10 @@ export default class RoomScene extends AreaScene {
 
   // ── 매 프레임: 출구로 걸어 들어가면 나가기 ──
   areaUpdate() {
+    // 앉은 사람 앞에만 콜라·팝콘
+    const taken = new Set([this.player.seat?.id, ...[...this.remotes.values()].map((r) => r.player.seat?.id)]);
+    for (const s of this.snacks) s.img.setVisible(taken.has(s.seatId));
+
     if (this.exiting || this.player.isSitting) return;
     if (this.moveDir.vy > 0 && this.nearExit()) this.leaveRoom();
   }

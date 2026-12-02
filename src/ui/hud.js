@@ -94,14 +94,20 @@ function renderReactionHelp() {
   $('reactions').innerHTML = REACTIONS.map((r) => `<div><b>${r.key}</b> ${iconHtml(r.type)} ${r.label}</div>`).join('');
 }
 
+// DB에서 지워진 채팅(관리자가 채팅 지우기)은 기록에서도 뺀다
+export function removeChatLog(id) {
+  $('chat-log').querySelector(`[data-id="${CSS.escape(id)}"]`)?.remove();
+}
+
 export function clearChatLog() {
   $('chat-log').innerHTML = '';
 }
 
-export function addChatLog(name, text, isMine) {
+export function addChatLog(name, text, isMine, id) {
   const log = $('chat-log');
   const line = document.createElement('div');
   line.className = isMine ? 'mine' : '';
+  if (id) line.dataset.id = id;
   const who = document.createElement('b');
   who.textContent = name;
   line.append(who, ` ${text}`);
