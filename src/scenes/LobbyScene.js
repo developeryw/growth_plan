@@ -131,6 +131,7 @@ export default class LobbyScene extends AreaScene {
   watchRooms() {
     this.roomCounts = {};
     this.roomLocks = {};
+    this.roomGames = {};
     this.renderDoorLabels();
     if (!this.session) return;
     const { db } = this.session;
@@ -144,6 +145,10 @@ export default class LobbyScene extends AreaScene {
         this.roomLocks = s.val() || {};
         this.renderDoorLabels();
       }),
+      onValue(ref(db, 'lobby/roomGames'), (s) => {
+        this.roomGames = s.val() || {};
+        this.renderDoorLabels();
+      }),
     );
   }
 
@@ -152,6 +157,14 @@ export default class LobbyScene extends AreaScene {
       const count = this.roomCounts[d.room] || 0;
       const locked = count > 0 && this.roomLocks[d.room];
       d.label.replaceChildren(icon('door'), ` 방 ${d.room} · ${count}/${ROOM_MAX}`, ...(locked ? [' ', icon('lock')] : []));
+      // 게임 중이면 둘째 줄에 "(주사위) ○○ 하는 중"
+      const game = count > 0 && GAME_BY_ID[this.roomGames[d.room]];
+      if (game) {
+        const line = document.createElement('span');
+        line.className = 'door-game';
+        line.append(icon('dice'), ` ${game.name} 하는 중`);
+        d.label.append(line);
+      }
       d.label.classList.toggle('full', count >= ROOM_MAX || Boolean(locked));
     }
   }

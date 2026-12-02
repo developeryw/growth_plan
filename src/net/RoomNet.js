@@ -3,6 +3,7 @@
 // 로비 사람들은 rooms/* 를 구독하지 않으므로, 문 위 인원 표시는 작은 거울 데이터를 쓴다:
 //   lobby/roomMembers/{n}/{uid}: true   (창을 닫으면 자동 삭제)
 //   lobby/roomLocks/{n}: true/false
+//   lobby/roomGames/{n}: 지금 하는 게임 id (없으면 비움) — 로비 문 위 "○○ 하는 중" 표시용
 import { ref, get, set, update, remove, onValue, runTransaction, serverTimestamp } from 'firebase/database';
 
 export const ROOM_MAX = 6;
@@ -10,6 +11,11 @@ export const ROOM_COUNT = 4;
 
 // 방을 새로 시작할 때 지우는 것들 (이전 모임의 채팅도 지운다)
 const RESET = { locked: false, state: 'open', game: null, invite: null, votes: null, chat: null };
+
+// 로비 문 위 "○○ 하는 중" 표시용 거울 데이터. 따로 저장해서, 실패해도(보안 규칙 미적용 등) 게임 진행은 막지 않는다.
+function setRoomGameMirror(db, n, gameId) {
+  set(ref(db, `lobby/roomGames/${n}`), gameId).catch((err) => console.warn('로비 게임 표시 저장 실패', err.code || err));
+}
 
 // 방에 들어가 본다. 성공하면 { ok: true }, 실패하면 { ok: false, reason: 'full' | 'locked' | 'disbanded' | 'error' }
 // "6명 미만 & 잠금 아님" 검사와 자리 차지를 트랜잭션으로 한 번에 처리해서, 동시에 들어와도 7명이 되지 않는다.
@@ -48,6 +54,7 @@ export async function tryEnter(session, n, initialState) {
     // 빈 방에 처음 들어옴 → 방을 새로 시작하고 내가 방장
     await update(ref(db, roomPath), { ...RESET, host: uid });
     await set(ref(db, `lobby/roomLocks/${n}`), false);
+    setRoomGameMirror(db, n, null);
   } else {
     // 방장 자리가 비어 있으면(방장이 갑자기 나간 경우) 내가 맡는다
     const players = result.snapshot.val() || {};
@@ -117,6 +124,7 @@ export default class RoomNet {
       [`${this.path}/locked`]: false,
       [`lobby/roomLocks/${this.n}`]: false,
     });
+    setRoomGameMirror(this.db, this.n, null);
   }
 
   // ── 투표·게임 ──
@@ -126,10 +134,12 @@ export default class RoomNet {
   }
 
   play(gameId, url) {
+    setRoomGameMirror(this.db, this.n, gameId);
     return update(ref(this.db, this.path), { game: { id: gameId, url, at: serverTimestamp() }, invite: null });
   }
 
   endGame() {
+    setRoomGameMirror(this.db, this.n, null);
     return update(ref(this.db, this.path), { game: null, invite: null });
   }
 
@@ -149,6 +159,7 @@ export default class RoomNet {
     if (last) {
       await update(ref(this.db, this.path), { ...RESET, host: null });
       await set(ref(this.db, `lobby/roomLocks/${n}`), false);
+      setRoomGameMirror(this.db, n, null);
     }
   }
 }

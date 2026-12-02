@@ -66,6 +66,13 @@
           ".write": "auth != null",
           ".validate": "newData.isBoolean()"
         }
+      },
+      "roomGames": {
+        ".read": "auth != null",
+        "$n": {
+          ".write": "auth != null",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
       }
     },
     "showcase": {

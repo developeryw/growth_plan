@@ -117,6 +117,7 @@ users/{uid}                 { name, gender, color }
 presence/{uid}              { area: "lobby" | "showcase" | "room1"..., tabId, at }
 lobby/roomMembers/{n}/{uid} true — 로비 문 위 인원 표시용 거울 데이터 (창 닫으면 자동 삭제)
 lobby/roomLocks/{n}         true/false — 로비 문 위 잠금 표시용
+lobby/roomGames/{n}         지금 하는 게임 id — 로비 문 위 "○○ 하는 중" 표시용 (방장이 플레이/게임 끝/해산 때 기록)
 lobby/players/{uid}         { x, y, dir, moving, seat, bubble, reaction }
 lobby/chat/{id}
 showcase/players/{uid}      게임 전시관 안 위치 (로비와 같은 형식)
