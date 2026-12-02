@@ -1,14 +1,12 @@
-// 게임 전시관: 교육반이 만든 게임을 조별 부스에 오락기로 전시한다.
-// 오락기 앞에서 E 또는 오락기 클릭 → 소개 카드 → [플레이]로 새 탭에서 게임 열기
-// 게임 목록은 src/data/showcase.json (부스 하나에 오락기 최대 8대)
+// 게임 전시관: 조마다 오락기 1대씩 6대. 오락기 안에 그 조 사람들이 만든 게임이 모두 들어 있다.
+// 오락기 앞에서 E 또는 오락기 클릭 → 그 조의 게임 목록(제목·만든 사람·소개) → [플레이]로 새 탭에서 게임 열기
+// 게임 목록은 src/data/showcase.json
 import Phaser from 'phaser';
 import AreaScene from './AreaScene.js';
 import showcase from '../data/showcase.json';
-import { openGameCard, closeGameCard } from '../ui/showcaseUi.js';
-import * as hud from '../ui/hud.js';
+import { openTeamCard, closeTeamCard } from '../ui/showcaseUi.js';
 import { ask, closeAsk } from '../ui/ask.js';
 
-const BOOTH_SLOTS = 8; // 부스 하나의 오락기 자리 수
 const EXIT_DEPTH = 6; // 출구 안쪽으로 이만큼(px) 걸어 들어가면 나가기
 const NEAR_DISTANCE = 18; // 오락기 앞 이 거리 안이면 E로 보기
 const T = 16;
@@ -16,31 +14,6 @@ const T = 16;
 export default class ShowcaseScene extends AreaScene {
   constructor() {
     super('showcase');
-  }
-
-  // 게임 목록을 보고 부스마다 오락기를 놓는다 (충돌·길찾기에도 들어가도록 맵을 만들 때 놓는다)
-  decorateMap(map) {
-    const booths = map.getObjectLayer('objects').objects.filter((o) => o.type === 'booth');
-    const furniture = this.layers.furniture;
-    this.machines = [];
-    this.booths = [];
-    for (const b of booths) {
-      const prop = (name) => b.properties.find((p) => p.name === name).value;
-      const team = prop('team');
-      const arcadeTile = prop('arcade'); // 이 부스 오락기 그림 (조마다 색이 다르다)
-      const games = showcase.games.filter((g) => g.team === team);
-      if (games.length > BOOTH_SLOTS) console.warn(`${team}조 게임이 ${BOOTH_SLOTS}개보다 많아서 일부만 전시해요.`);
-      const shown = games.slice(0, BOOTH_SLOTS);
-      // 부스 가운데에 모아서 놓는다
-      const tx0 = b.x / T + Math.floor((BOOTH_SLOTS - shown.length) / 2);
-      const ty = b.y / T;
-      shown.forEach((game, i) => {
-        const tx = tx0 + i;
-        furniture.putTileAt(arcadeTile, tx, ty);
-        this.machines.push({ game, team, x: tx * T + T / 2, y: ty * T + T / 2, front: { x: tx * T + T / 2, y: (ty + 1) * T + 4 } });
-      });
-      this.booths.push({ team, name: this.teamName(team), count: shown.length, x: b.x + b.width / 2, y: b.y });
-    }
   }
 
   teamName(team) {
@@ -52,30 +25,32 @@ export default class ShowcaseScene extends AreaScene {
     this.hasSeatMenu = false;
     this.exiting = false;
     this.cardOpen = false;
+    this.hovered = null;
 
     const spawn = this.objectByName('spawn');
-    this.createMe(spawn.x + Math.round((Math.random() - 0.5) * 40), spawn.y, 'up');
+    this.createMe(spawn.x + Math.round((Math.random() - 0.5) * 24), spawn.y, 'up');
 
     const ex = this.objectByName('exit');
     this.exitRect = { x: ex.x, y: ex.y, w: ex.width, h: ex.height };
 
-    // 부스 이름표 "1조 · 6개"
-    for (const b of this.booths) b.label = this.makeLabel('door-label showcase', `${b.name} · 게임 ${b.count}개`, 'arcade');
-    // 가까운 오락기 위에 제목을 띄우는 이름표 (하나만 쓰고 옮겨 다닌다)
-    this.machineLabel = this.makeLabel('machine-label', '');
-    this.machineLabel.hidden = true;
+    // 오락기 6대: 위에 "1조 · 게임 6개" 간판, 클릭하면 그 조의 게임 목록
+    this.machines = this.objects
+      .filter((o) => o.type === 'machine')
+      .map((o) => {
+        const team = o.props.team;
+        const games = showcase.games.filter((g) => g.team === team);
+        const m = { team, name: this.teamName(team), games, x: o.x + T / 2, y: o.y + T / 2, front: { x: o.x + T / 2, y: o.y + T + 4 } };
+        m.label = this.makeLabel('door-label showcase', `${m.name} · 게임 ${games.length}개`, 'arcade');
+        this.add
+          .zone(m.x, m.y, T, T)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', () => this.openCard(m))
+          .on('pointerover', () => (this.hovered = m))
+          .on('pointerout', () => this.hovered === m && (this.hovered = null));
+        return m;
+      });
 
-    // 오락기 클릭 → 소개 카드
-    for (const m of this.machines) {
-      this.add
-        .zone(m.x, m.y, T, T)
-        .setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => this.openCard(m))
-        .on('pointerover', () => (this.hovered = m))
-        .on('pointerout', () => this.hovered === m && (this.hovered = null));
-    }
-
-    this.cleanups.push(closeAsk, closeGameCard);
+    this.cleanups.push(closeAsk, closeTeamCard);
     this.startNet('showcase');
     this.session?.setArea('showcase');
   }
@@ -101,7 +76,7 @@ export default class ShowcaseScene extends AreaScene {
 
   nearInteraction() {
     const m = this.nearMachine();
-    return m ? { hint: `E: '${m.game.title}' 보기`, action: () => this.openCard(m) } : null;
+    return m ? { hint: `E: ${m.name} 게임 보기`, action: () => this.openCard(m) } : null;
   }
 
   async openCard(m) {
@@ -110,26 +85,19 @@ export default class ShowcaseScene extends AreaScene {
     this.stopWalk();
     this.player.move(0, 0);
     this.setTyping(true);
-    await openGameCard(m.game, this.teamName(m.team));
+    await openTeamCard(m.name, m.games);
     this.cardOpen = false;
     if (this.sys.isActive()) this.setTyping(false);
   }
 
   // ── 매 프레임: 이름표 위치, 출구로 걸어 들어가면 나가기 ──
   areaUpdate() {
-    const m = this.hovered || this.nearMachine();
-    for (const b of this.booths) {
-      this.placeLabel(b.label, b.x, b.y);
-      b.label.hidden = m?.team === b.team; // 오락기 이름표와 겹치지 않게 잠깐 숨긴다
+    // 가까이 있거나 마우스를 올린 오락기의 간판을 밝게
+    const active = this.hovered || this.nearMachine();
+    for (const m of this.machines) {
+      this.placeLabel(m.label, m.x, m.y - T / 2);
+      m.label.classList.toggle('active', m === active);
     }
-    if (m) {
-      if (this.machineLabel.dataset.key !== m.game.title + m.team) {
-        this.machineLabel.dataset.key = m.game.title + m.team;
-        this.machineLabel.textContent = m.game.maker ? `${m.game.title} · ${m.game.maker}` : m.game.title;
-      }
-      this.placeLabel(this.machineLabel, m.x, m.y - T / 2);
-    }
-    this.machineLabel.hidden = !m;
 
     if (this.exiting || this.player.isSitting) return;
     if (this.moveDir.vy > 0 && this.nearExit()) this.leave();

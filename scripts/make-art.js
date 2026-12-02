@@ -985,10 +985,10 @@ function buildRoomMap(tilesetImg) {
   ], objects, tilesetImg);
 }
 
-// 게임 전시관: 조별 부스 6개(위 3, 아래 3), 부스마다 오락기 자리 8칸
-// 오락기는 맵에 그려 두지 않고, 게임 목록(src/data/showcase.json)을 보고 장면에서 놓는다.
+// 게임 전시관: 조마다 오락기 1대씩 6대 (위 3, 아래 3). 오락기 안에 그 조의 게임이 모두 들어 있다.
+// 게임 목록은 src/data/showcase.json
 function buildShowcaseMap(tilesetImg) {
-  const W = 30, H = 20;
+  const W = 23, H = 14;
   const grid = () => new Array(W * H).fill(0);
   const floorL = grid(), rugL = grid(), wallsL = grid(), furnL = grid();
   const set = (layer, x, y, name) => (layer[y * W + x] = GID[name]);
@@ -1004,31 +1004,33 @@ function buildShowcaseMap(tilesetImg) {
     set(wallsL, 0, y, 'wallTop');
     set(wallsL, W - 1, y, 'wallTop');
   }
-  for (const x of [1, 10, 19, 28]) set(wallsL, x, 1, 'lamp');
-  set(wallsL, 14, H - 1, 'exitL');
-  set(wallsL, 15, H - 1, 'exitR');
-  set(rugL, 14, H - 2, 'doormat');
-  set(rugL, 15, H - 2, 'doormat');
+  for (const x of [2, 8, 14, 20]) set(wallsL, x, 1, 'lamp');
+  set(wallsL, 11, H - 1, 'exitL');
+  set(wallsL, 12, H - 1, 'exitR');
+  set(rugL, 11, H - 2, 'doormat');
+  set(rugL, 12, H - 2, 'doormat');
 
-  // 부스: 왼쪽 위 칸(x, y)부터 가로 8칸. 첫 줄에 오락기, 그 아래 3줄은 구경하는 자리(러그)
-  const booths = [
-    [2, 2], [11, 2], [20, 2],
-    [2, 10], [11, 10], [20, 10],
+  // 오락기 6대: 앞에 3×2 러그(구경하는 자리)
+  const machines = [
+    [4, 3], [11, 3], [18, 3],
+    [4, 8], [11, 8], [18, 8],
   ];
-  for (const [bx, by] of booths)
-    for (let y = by; y <= by + 3; y++)
-      for (let x = bx; x <= bx + 7; x++) {
-        const v = y === by ? 'T' : y === by + 3 ? 'B' : '';
-        const h = x === bx ? 'L' : x === bx + 7 ? 'R' : '';
+  machines.forEach(([mx, my], i) => {
+    for (let y = my; y <= my + 2; y++)
+      for (let x = mx - 1; x <= mx + 1; x++) {
+        const v = y === my ? 'T' : y === my + 2 ? 'B' : '';
+        const h = x === mx - 1 ? 'L' : x === mx + 1 ? 'R' : '';
         set(rugL, x, y, 'rug' + (v + h || 'C'));
       }
-  for (const [x, y] of [[1, 8], [28, 8], [1, 18], [28, 18]]) set(furnL, x, y, 'plant');
+    set(furnL, mx, my, `arcade${i + 1}`);
+  });
+  for (const [x, y] of [[1, 2], [21, 2], [1, 11], [21, 11]]) set(furnL, x, y, 'plant');
 
   let id = 1;
   const objects = [
-    tiledObject(id++, 'spawn', 'spawn', 15 * T, (H - 2) * T + 12, 0, 0),
-    tiledObject(id++, 'exit', 'exit', 14 * T, (H - 1) * T, 2 * T, T),
-    ...booths.map(([bx, by], i) => tiledObject(id++, `booth-${i + 1}`, 'booth', bx * T, by * T, 8 * T, T, { team: i + 1, arcade: GID[`arcade${i + 1}`] })),
+    tiledObject(id++, 'spawn', 'spawn', 11 * T + 8, (H - 2) * T + 12, 0, 0),
+    tiledObject(id++, 'exit', 'exit', 11 * T, (H - 1) * T, 2 * T, T),
+    ...machines.map(([mx, my], i) => tiledObject(id++, `machine-${i + 1}`, 'machine', mx * T, my * T, T, T, { team: i + 1 })),
   ];
   writeMap('showcase', W, H, [
     ['floor', floorL],
