@@ -87,6 +87,9 @@ export default class AreaScene extends Phaser.Scene {
     // 바닥을 클릭하면 그곳까지 걸어간다 (게시판·키오스크처럼 누를 수 있는 물건을 누른 경우는 제외)
     this.input.on('pointerdown', (pointer, over) => {
       this.lastInputAt = Date.now();
+      // 채팅창에 있다가 맵을 누르면 채팅창에서 빠져나와 그대로 걷는다
+      // (게임 화면이 클릭을 먼저 받아서, 저절로는 채팅창에서 빠져나오지 않는다)
+      if (hud.isChatFocused()) hud.leaveChat();
       if (over.length || this.typing || this.leaving) return;
       this.walkTo(pointer.worldX, pointer.worldY);
     });

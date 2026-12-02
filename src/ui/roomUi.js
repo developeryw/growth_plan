@@ -25,11 +25,18 @@ for (const id of ['kiosk', 'game-modal', 'delegate']) {
   });
 }
 
+// 창을 닫는다. 숨긴 창 안에 키보드 초점이 남으면 방향키가 게임으로 가지 않으므로 초점도 빼 준다
+function hideModal(m) {
+  if (m.contains(document.activeElement)) document.activeElement.blur();
+  m.hidden = true;
+}
+
 // ── 위쪽 방 정보 줄 ──
 let barHandlers = {};
 $('kiosk-btn').onclick = () => barHandlers.onKiosk?.();
 $('lock-btn').onclick = () => barHandlers.onLock?.();
 $('disband-btn').onclick = () => barHandlers.onDisband?.();
+$('host-btn').onclick = () => barHandlers.onChangeHost?.();
 $('leave-btn').onclick = () => barHandlers.onLeave?.();
 
 export function showRoomBar(handlers) {
@@ -47,6 +54,7 @@ export function hideRoomUi() {
 }
 
 export function renderRoomBar({ n, hostName, count, max, locked, isHost }) {
+  $('host-btn').hidden = !isHost || count < 2; // 넘겨줄 사람이 있을 때만
   const info = [`방 ${n} · `, icon('crown'), ` ${hostName || '…'} · ${count}/${max}명`];
   if (locked) info.push(' · ', icon('lock'), ' 잠김');
   $('room-info').replaceChildren(...info);
@@ -56,13 +64,14 @@ export function renderRoomBar({ n, hostName, count, max, locked, isHost }) {
 }
 
 // ── 키오스크 메뉴판 (투표) ──
-let kiosk = null; // { games, onVote, onClearVotes, onPlay, state }
-export function openKiosk({ games, onVote, onClearVotes, onPlay }) {
-  kiosk = { games, onVote, onClearVotes, onPlay, state: kiosk?.state };
+let kiosk = null; // { games, onVote, onClearVotes, onResetVotes, onPlay, state }
+export function openKiosk({ games, onVote, onClearVotes, onResetVotes, onPlay }) {
+  kiosk = { games, onVote, onClearVotes, onResetVotes, onPlay, state: kiosk?.state };
   $('kiosk-clear-votes').onclick = () => kiosk.onClearVotes();
+  $('kiosk-reset-votes').onclick = () => kiosk.onResetVotes();
   const m = $('kiosk');
   const close = () => {
-    m.hidden = true;
+    hideModal(m);
     m.removeEventListener('close', close);
   };
   m.addEventListener('close', close);
@@ -87,6 +96,9 @@ export function renderKiosk(state) {
   const { votes = {}, myUid, isHost, names = {}, currentGameId } = state;
   const list = $('kiosk-list');
   list.innerHTML = '';
+  // 방장에게만 [모든 투표 초기화] (투표가 하나도 없으면 꺼 둔다)
+  $('kiosk-reset-votes').hidden = !isHost;
+  $('kiosk-reset-votes').disabled = !Object.keys(votes).length;
   // 내가 한 투표가 하나도 없으면 [내 투표 전체 취소]를 끈다
   const myVotes = votes[myUid];
   $('kiosk-clear-votes').disabled = !myVotes || (typeof myVotes === 'object' && !Object.values(myVotes).some(Boolean));
@@ -223,7 +235,7 @@ export function showGameModal(gameName, url) {
   const m = $('game-modal');
   $('game-modal-text').textContent = `방장이 ${gameName}을(를) 선택했어요`;
   const close = () => {
-    m.hidden = true;
+    hideModal(m);
     m.removeEventListener('close', close);
   };
   m.addEventListener('close', close);
@@ -237,13 +249,16 @@ export function showGameModal(gameName, url) {
 }
 
 // ── 방장 위임: 나갈 때 다음 방장을 고른다. 고른 uid 또는 취소하면 null ──
-export function chooseDelegate(members) {
+// 다음 방장 고르기. options: { desc, cancelText } (나갈 때와 [방장 변경] 때 문구가 다르다)
+export function chooseDelegate(members, { desc = '방장이 나가려면 다음 방장을 정해야 해요.', cancelText = '취소 (방에 남기)' } = {}) {
   const m = $('delegate');
+  $('delegate-desc').textContent = desc;
+  $('delegate-cancel').textContent = cancelText;
   const list = $('delegate-list');
   list.innerHTML = '';
   return new Promise((resolve) => {
     const finish = (uid) => {
-      m.hidden = true;
+      hideModal(m);
       m.removeEventListener('close', cancel);
       resolve(uid);
     };

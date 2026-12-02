@@ -104,6 +104,8 @@
         cursor: pointer; padding: 7px 16px; border: 0; border-radius: 6px; background: #4a3322; color: #f3e3c3; font: bold 12px Galmuri11, sans-serif;
       }
       .modal .actions button:disabled { opacity: 0.4; cursor: default; }
+      .modal .actions button[hidden] { display: none; }
+      .modal .actions .danger { background: transparent; border: 1px solid #e07070; color: #e07070; margin-right: auto; }
       .modal .actions .primary { background: #d4ad3a; color: #2a1a0e; }
 
       /* 키오스크 메뉴판 */
@@ -330,6 +332,7 @@
       <span id="room-info"></span>
       <button id="kiosk-btn"><i class="ico ico-kiosk" aria-hidden="true"></i> 메뉴판</button>
       <button id="lock-btn" hidden><i class="ico ico-lock" aria-hidden="true"></i> 방문 잠그기</button>
+      <button id="host-btn" hidden><i class="ico ico-crown" aria-hidden="true"></i> 방장 변경</button>
       <button id="disband-btn" hidden>해산</button>
       <button id="leave-btn">나가기</button>
     </div>
@@ -340,6 +343,7 @@
         <p id="kiosk-desc"></p>
         <div id="kiosk-list"></div>
         <div class="actions">
+          <button type="button" id="kiosk-reset-votes" class="danger" hidden>모든 투표 초기화</button>
           <button type="button" id="kiosk-clear-votes">내 투표 전체 취소</button>
           <button type="button" id="kiosk-close">닫기</button>
         </div>
@@ -358,7 +362,7 @@
     <div id="delegate" class="modal" tabindex="-1" hidden>
       <div class="panel">
         <h2><i class="ico ico-crown" aria-hidden="true"></i> 다음 방장 고르기</h2>
-        <p>방장이 나가려면 다음 방장을 정해야 해요.</p>
+        <p id="delegate-desc">방장이 나가려면 다음 방장을 정해야 해요.</p>
         <div id="delegate-list"></div>
         <div class="actions"><button type="button" id="delegate-cancel">취소 (방에 남기)</button></div>
       </div>

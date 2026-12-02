@@ -28,6 +28,11 @@ export function init() {
   input.addEventListener('focus', () => handlers.onTyping?.(true));
   input.addEventListener('blur', () => handlers.onTyping?.(false));
   input.addEventListener('keydown', (e) => {
+    // 채팅창이 비어 있을 때 방향키 → 채팅창에서 빠져나와 바로 걷는다 (이 키를 게임으로 그대로 넘긴다)
+    if (e.key.startsWith('Arrow') && !input.value && !e.isComposing) {
+      input.blur();
+      return;
+    }
     e.stopPropagation();
     if (e.key === 'Enter' && !e.isComposing) {
       const text = input.value.trim();
@@ -45,6 +50,14 @@ export function init() {
       input.focus();
     }
   });
+}
+
+// 채팅창에 글을 쓰는 중인지 / 채팅창에서 빠져나오기 (맵을 클릭했을 때)
+export function isChatFocused() {
+  return document.activeElement === $('chat-input');
+}
+export function leaveChat() {
+  $('chat-input').blur();
 }
 
 export function anyModalOpen() {

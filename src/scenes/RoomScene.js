@@ -78,6 +78,7 @@ export default class RoomScene extends AreaScene {
       onKiosk: () => this.openKiosk(),
       onLock: () => this.toggleLock(),
       onDisband: () => this.disband(),
+      onChangeHost: () => this.changeHost(),
       onLeave: () => this.leaveRoom(),
     });
     this.cleanups.push(() => roomUi.hideRoomUi(), closeAsk);
@@ -117,6 +118,8 @@ export default class RoomScene extends AreaScene {
 
   // ── 방장 ──
   onHost(uid) {
+    // 방장을 넘겨받았으면 알려 준다 (처음 들어왔을 때·내가 방을 만들었을 때는 제외)
+    if (uid === this.me && this.host && this.host !== this.me) hud.toast('방장이 되었어요!');
     this.host = uid;
     this.renderAll();
     this.checkHost();
@@ -161,6 +164,31 @@ export default class RoomScene extends AreaScene {
     const lock = !this.locked;
     this.roomNet.setLocked(lock);
     hud.toast(lock ? '방문을 잠갔어요. 이제 아무도 들어올 수 없어요.' : '방문을 열었어요. 이제 누구나 들어올 수 있어요.');
+  }
+
+  // 방장: 언제든 다른 사람에게 방장을 넘긴다
+  async changeHost() {
+    if (!this.isHost || this.leaving) return;
+    const others = [...this.members.keys()].filter((uid) => uid !== this.me);
+    if (!others.length) return hud.toast('방장을 넘겨줄 사람이 없어요.');
+    this.stopWalk();
+    this.player.move(0, 0);
+    this.setTyping(true);
+    const target = await roomUi.chooseDelegate(
+      others.map((uid) => ({ uid, name: this.nameOf(uid) || '?' })),
+      { desc: '누구에게 방장을 넘길까요?', cancelText: '취소' },
+    );
+    if (!this.sys.isActive()) return;
+    this.setTyping(false);
+    if (!target || !this.isHost || !this.members.has(target)) return;
+    await this.roomNet.setHost(target);
+    hud.toast(`${this.nameOf(target) || '?'}님에게 방장을 넘겼어요.`);
+  }
+
+  resetVotes() {
+    if (!this.isHost) return;
+    if (!window.confirm('모든 사람의 투표를 초기화할까요?')) return;
+    this.roomNet.resetVotes();
   }
 
   disband() {
@@ -230,6 +258,7 @@ export default class RoomScene extends AreaScene {
       games: GROUP_GAMES,
       onVote: (gameId, on) => this.roomNet.vote(gameId, on),
       onClearVotes: () => this.roomNet.clearMyVotes(),
+      onResetVotes: () => this.resetVotes(),
       onPlay: (game) => this.play(game),
     });
     this.renderKiosk();
