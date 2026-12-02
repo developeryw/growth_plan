@@ -1,5 +1,6 @@
 // 게임 전시관: 조마다 오락기 1대씩 6대. 오락기 안에 그 조 사람들이 만든 게임이 모두 들어 있다.
 // 오락기 앞에서 E 또는 오락기 클릭 → 그 조의 게임 목록(제목·만든 사람·소개) → [플레이]로 새 탭에서 게임 열기
+// 출처를 모르는 게임은 '기타' 오락기에 (showcase.json에서 team을 "기타"로)
 // 게임 목록은 src/data/showcase.json
 import Phaser from 'phaser';
 import AreaScene from './AreaScene.js';
@@ -17,7 +18,8 @@ export default class ShowcaseScene extends AreaScene {
   }
 
   teamName(team) {
-    return showcase.teams?.[team] || `${team}조`;
+    // 숫자는 "1조"처럼, 글자(예: '기타')는 그대로
+    return showcase.teams?.[team] || (typeof team === 'number' ? `${team}조` : String(team));
   }
 
   create() {

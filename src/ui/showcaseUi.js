@@ -37,7 +37,7 @@ function gameItem(game) {
   }
   const info = el('div', 'sc-info');
   info.append(el('div', 'sc-title', game.title));
-  info.append(el('div', 'sc-maker', `만든 사람: ${game.maker || '?'}`));
+  info.append(el('div', 'sc-maker', `만든 사람: ${game.maker || '모름'}`));
   if (game.desc) info.append(el('div', 'sc-desc', game.desc));
   item.append(info);
 

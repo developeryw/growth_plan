@@ -477,6 +477,7 @@ const ARCADE_COLORS = [
   ['#1a2f5a', '#2f5fa8', '#5a8ad8'], // 4조 파랑
   ['#3a1f5a', '#7a4aa8', '#a070d0'], // 5조 보라
   ['#5a1f45', '#b04a8a', '#d878b0'], // 6조 분홍
+  ['#2e2e34', '#6a6a72', '#9a9aa4'], // 기타 (출처를 모르는 게임) 회색
 ];
 function arcade(team) {
   const [edge, body, light] = ARCADE_COLORS[team];
@@ -985,10 +986,11 @@ function buildRoomMap(tilesetImg) {
   ], objects, tilesetImg);
 }
 
-// 게임 전시관: 조마다 오락기 1대씩 6대 (위 3, 아래 3). 오락기 안에 그 조의 게임이 모두 들어 있다.
+// 게임 전시관: 조마다 오락기 1대씩 6대 (위 3, 아래 3) + 왼쪽 아래 구석에 '기타' 오락기(출처를 모르는 게임).
+// 오락기 안에 그 조의 게임이 모두 들어 있다.
 // 게임 목록은 src/data/showcase.json
 function buildShowcaseMap(tilesetImg) {
-  const W = 23, H = 14;
+  const W = 23, H = 16;
   const grid = () => new Array(W * H).fill(0);
   const floorL = grid(), rugL = grid(), wallsL = grid(), furnL = grid();
   const set = (layer, x, y, name) => (layer[y * W + x] = GID[name]);
@@ -1010,10 +1012,11 @@ function buildShowcaseMap(tilesetImg) {
   set(rugL, 11, H - 2, 'doormat');
   set(rugL, 12, H - 2, 'doormat');
 
-  // 오락기 6대: 앞에 3×2 러그(구경하는 자리)
+  // 오락기 7대 [x, y, 조]: 앞에 3×2 러그(구경하는 자리)
   const machines = [
-    [4, 3], [11, 3], [18, 3],
-    [4, 8], [11, 8], [18, 8],
+    [4, 3, 1], [11, 3, 2], [18, 3, 3],
+    [4, 8, 4], [11, 8, 5], [18, 8, 6],
+    [4, 12, '기타'],
   ];
   machines.forEach(([mx, my], i) => {
     for (let y = my; y <= my + 2; y++)
@@ -1024,13 +1027,13 @@ function buildShowcaseMap(tilesetImg) {
       }
     set(furnL, mx, my, `arcade${i + 1}`);
   });
-  for (const [x, y] of [[1, 2], [21, 2], [1, 11], [21, 11]]) set(furnL, x, y, 'plant');
+  for (const [x, y] of [[1, 2], [21, 2], [21, 13]]) set(furnL, x, y, 'plant');
 
   let id = 1;
   const objects = [
     tiledObject(id++, 'spawn', 'spawn', 11 * T + 8, (H - 2) * T + 12, 0, 0),
     tiledObject(id++, 'exit', 'exit', 11 * T, (H - 1) * T, 2 * T, T),
-    ...machines.map(([mx, my], i) => tiledObject(id++, `machine-${i + 1}`, 'machine', mx * T, my * T, T, T, { team: i + 1 })),
+    ...machines.map(([mx, my, team], i) => tiledObject(id++, `machine-${i + 1}`, 'machine', mx * T, my * T, T, T, { team })),
   ];
   writeMap('showcase', W, H, [
     ['floor', floorL],

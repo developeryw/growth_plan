@@ -1212,8 +1212,8 @@
     4,
     5,
     4,
-    63,
     64,
+    65,
     4,
     5,
     6,
@@ -2744,11 +2744,11 @@
    "name": "lobby",
    "image": "../tilesets/lobby.png",
    "imagewidth": 128,
-   "imageheight": 128,
+   "imageheight": 144,
    "tilewidth": 16,
    "tileheight": 16,
    "columns": 8,
-   "tilecount": 64,
+   "tilecount": 72,
    "margin": 0,
    "spacing": 0,
    "tiles": [
@@ -3174,6 +3174,16 @@
     },
     {
      "id": 61,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 62,
      "properties": [
       {
        "name": "collides",
