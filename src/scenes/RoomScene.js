@@ -256,6 +256,12 @@ export default class RoomScene extends AreaScene {
     if (first || !game || this.isHost || prev?.at === game.at) return;
     const def = GAME_BY_ID[game.id];
     if (!def) return;
+    // 초대 링크·코드·QR로 들어가는 게임은 사이트 첫 화면을 열어 봐야 방장의 방에 못 들어가므로 묻지 않고,
+    // 방장이 링크(코드)를 올릴 때까지 기다리라고만 알린다
+    if (def.join === 'invite-link' || def.join === 'qr' || def.join === 'code') {
+      hud.toast(`방장이 '${def.name}'을(를) 골랐어요. ${def.join === 'code' ? '참가 코드' : '초대 링크'}를 기다려 주세요.`);
+      return;
+    }
     // '자동 열기'를 켰으면 바로 열어 보고, 브라우저가 막으면 알림창으로 대신한다
     if (getAutoOpen() && openGameTab(game.url)) return;
     roomUi.showGameModal(def.name, game.url);

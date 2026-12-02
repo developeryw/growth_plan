@@ -148,7 +148,8 @@ export function renderGamePanel(view, h) {
     const text = game.join === 'same-url' ? '모두 같은 사이트를 열어 함께 풀어요.' : '모두 같은 게임방 주소로 들어가요.';
     body.push(el('p', { text }), ...(game.groupNote ? [el('p', { text: game.groupNote })] : []), openBtn('게임 열기', url));
   } else {
-    body.push(openBtn('게임 사이트 열기', url));
+    // 초대 링크·QR 게임: 팀원은 사이트 첫 화면이 아니라 방장이 올린 [참가하기]로 들어간다
+    if (isHost || game.join === 'code') body.push(openBtn('게임 사이트 열기', url));
     if (game.groupNote) body.push(el('p', { text: game.groupNote }));
     const isCode = game.join === 'code';
     if (isHost) {
@@ -186,7 +187,8 @@ export function renderGamePanel(view, h) {
 
   if (isHost) {
     body.push(el('button', { type: 'button', class: 'gp-end', text: '게임 끝', on: { click: () => h.onEndGame() } }));
-  } else {
+  } else if (game.join === 'url-template' || game.join === 'same-url') {
+    // 자동 열기는 모두 같은 주소를 여는 게임에만 의미가 있다
     const box = el('input', { type: 'checkbox', checked: autoOpen, on: { change: (e) => h.onAutoOpen(e.target.checked) } });
     body.push(el('label', { class: 'gp-auto' }, [box, ' 방장이 고르면 자동으로 열기']));
   }
