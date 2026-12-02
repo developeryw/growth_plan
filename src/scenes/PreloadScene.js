@@ -14,7 +14,7 @@ export default class PreloadScene extends Phaser.Scene {
     this.load.image('lobby-tiles', 'assets/tilesets/lobby.png');
     // 같은 타일 그림을 한 칸씩 잘라 쓸 수 있게도 불러 둔다 (콜라·팝콘 등)
     this.load.spritesheet('tile-sprites', 'assets/tilesets/lobby.png', { frameWidth: 16, frameHeight: 16 });
-    for (const key of ['body-male', 'body-female', 'outfit']) {
+    for (const key of ['body-male', 'body-female', 'outfit-male', 'outfit-female']) {
       this.load.spritesheet(key, `assets/sprites/${key}.png`, { frameWidth: 16, frameHeight: 24 });
     }
   }

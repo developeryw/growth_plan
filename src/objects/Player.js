@@ -12,6 +12,21 @@ const SIT_COL = 3; // 시트에서 '앉기' 자세가 있는 열
 const BUBBLE_MS = 4000;
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+// 리액션 모션: 아바타가 위아래(hop)·좌우(sway)로 몇 픽셀 움직인다
+//   from→to 를 duration(ms) 동안 오가고 repeat번 반복 (-1이면 리액션이 끝날 때까지), hold면 끝 위치에 멈춰 있음
+const MOTIONS = {
+  hello: { prop: 'sway', from: -2, to: 2, duration: 140, repeat: 5 }, // 좌우로 흔들흔들
+  fighting: { prop: 'hop', from: 0, to: -3, duration: 110, repeat: 3 }, // 힘차게 콩콩
+  hand: { prop: 'hop', from: 0, to: -2, duration: 220, repeat: 0 }, // 번쩍 들썩
+  win: { prop: 'hop', from: 0, to: -6, duration: 150, repeat: 4 }, // 방방 뛰기
+  lose: { prop: 'hop', from: 0, to: 2, duration: 500, hold: true }, // 축 처지기
+  clap: { prop: 'hop', from: 0, to: -1, duration: 70, repeat: 9 }, // 빠르게 들썩들썩
+  think: { prop: 'sway', from: 0, to: -1, duration: 700, repeat: 1 }, // 갸웃
+  heart: { prop: 'hop', from: 0, to: -3, duration: 180, repeat: 1 }, // 콩콩
+  again: { prop: 'hop', from: 0, to: 2, duration: 280, repeat: 3 }, // 꾸벅꾸벅 조르기
+  sleep: { prop: 'hop', from: 0, to: 1, duration: 900, repeat: -1 }, // 천천히 숨쉬기
+};
+
 export function createPlayerAnims(scene) {
   for (const key of ['body-male', 'body-female']) {
     DIRS.forEach((dir, row) => {
@@ -34,14 +49,16 @@ export default class Player {
     this.seat = null;
     this.vx = 0;
     this.vy = 0;
-    this.hop = 0; // 방방 뛰기 리액션용 높이
+    this.hop = 0; // 리액션 모션: 위아래로 움직인 거리
+    this.sway = 0; // 리액션 모션: 좌우로 움직인 거리
 
     this.anchor = scene.add.zone(x, y, 10, 6);
     scene.physics.add.existing(this.anchor);
     this.anchor.body.setCollideWorldBounds(true);
 
     this.base = scene.add.sprite(x, y, this.bodyKey).setOrigin(0.5, 1);
-    this.outfit = scene.add.sprite(x, y, 'outfit').setOrigin(0.5, 1).setTint(color);
+    // 옷 그림은 남/여가 다르다 (여자는 머리핀도 옷 색으로 칠해짐)
+    this.outfit = scene.add.sprite(x, y, `outfit-${gender}`).setOrigin(0.5, 1).setTint(color);
     this.showIdle();
 
     this.tag = document.createElement('div');
@@ -59,7 +76,7 @@ export default class Player {
   setLook({ name, gender, color }) {
     this.bodyKey = `body-${gender}`;
     this.base.setTexture(this.bodyKey);
-    this.outfit.setTint(color);
+    this.outfit.setTexture(`outfit-${gender}`).setTint(color);
     this.tag.querySelector('.name').textContent = name;
     if (this.isSitting) this.base.setFrame(this.frameOf(SIT_COL));
     else this.showIdle();
@@ -153,6 +170,7 @@ export default class Player {
     clearTimeout(this.reactionTimer);
     this.hopTween?.stop();
     this.hop = 0;
+    this.sway = 0;
     const r = type && REACTION_BY_TYPE[type];
     if (!r) {
       el.hidden = true;
@@ -162,8 +180,20 @@ export default class Player {
     this.reaction = type;
     el.replaceChildren(icon(r.type, 2)); // 32×32 도트 아이콘
     el.hidden = false;
-    if (type === 'win') {
-      this.hopTween = this.scene.tweens.add({ targets: this, hop: -6, duration: 150, yoyo: true, repeat: 4, ease: 'Quad.easeOut' });
+    const m = MOTIONS[type];
+    if (m) {
+      this[m.prop] = m.from;
+      this.hopTween = this.scene.tweens.add({
+        targets: this,
+        [m.prop]: m.to,
+        duration: m.duration,
+        yoyo: !m.hold,
+        repeat: m.hold ? 0 : m.repeat,
+        ease: 'Sine.easeInOut',
+        onComplete: () => {
+          if (!m.hold) this[m.prop] = 0;
+        },
+      });
     }
     if (type !== 'sleep') {
       this.reactionTimer = setTimeout(() => this.react(null), REACTION_MS);
@@ -173,9 +203,10 @@ export default class Player {
   syncView() {
     const { x, y } = this.anchor;
     // 앉아 있을 때는 발 위치 기준이 조금 다르다
-    const footY = y + 3 + this.hop + (this.reaction === 'lose' ? 1 : 0);
-    this.base.setPosition(x, footY);
-    this.outfit.setPosition(x, footY);
+    const footY = y + 3 + Math.round(this.hop);
+    const drawX = x + Math.round(this.sway);
+    this.base.setPosition(drawX, footY);
+    this.outfit.setPosition(drawX, footY);
     this.outfit.setFrame(this.base.frame.name);
     // 아래쪽에 있는 사람이 앞에 그려지도록
     const depth = 10 + y / 1000;

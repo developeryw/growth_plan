@@ -166,6 +166,7 @@ export default class RoomScene extends AreaScene {
   async leaveRoom({ disbanded = false } = {}) {
     if (this.leaving || this.exiting) return;
     this.exiting = true;
+    this.stopWalk();
     this.player.move(0, 0);
     const others = [...this.members.keys()].filter((uid) => uid !== this.me);
     if (!disbanded && this.isHost && others.length) {
@@ -189,7 +190,7 @@ export default class RoomScene extends AreaScene {
   nearInteraction() {
     const { x, y } = this.player.feet;
     if (Phaser.Math.Distance.Between(x, y, this.kiosk.x, this.kiosk.y) > KIOSK_DISTANCE) return null;
-    return { hint: 'E: 키오스크 (단체 게임 메뉴판)', action: () => this.openKiosk() };
+    return { hint: 'E: 메뉴판 보기', action: () => this.openKiosk() };
   }
 
   openKiosk() {
@@ -282,7 +283,7 @@ export default class RoomScene extends AreaScene {
     if (this.exiting || this.player.isSitting) return;
     const { x, y } = this.player.feet;
     const r = this.exitRect;
-    const { vy } = this.inputDir();
+    const { vy } = this.moveDir;
     if (vy > 0 && x >= r.x && x <= r.x + r.w && y >= r.y - EXIT_DEPTH) this.leaveRoom();
   }
 }

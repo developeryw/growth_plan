@@ -260,13 +260,21 @@ function sofa(part) {
   return im;
 }
 
-function beanbag() {
+// 빈백 색: [테두리, 본색, 밝은 곳, 움푹 들어간 곳]
+const BEANBAG_COLORS = {
+  orange: ['#8a3b1b', '#c0582c', '#d9733f', '#a84a22'],
+  teal: ['#1f5450', '#2f8a82', '#4fb0a6', '#27716b'],
+  purple: ['#45285e', '#7a4aa8', '#9a6ac8', '#663c90'],
+};
+
+function beanbag(color = 'orange') {
+  const [edge, main, light, dent] = BEANBAG_COLORS[color];
   const im = new Img(T, T);
   im.ellipse(8, 13, 7, 2.5, SHADOW);
-  im.ellipse(8, 9, 7, 6, '#8a3b1b');
-  im.ellipse(8, 9, 6.2, 5.2, '#c0582c');
-  im.ellipse(7, 7, 3.5, 2.5, '#d9733f');
-  im.ellipse(8, 10, 3, 2, '#a84a22');
+  im.ellipse(8, 9, 7, 6, edge);
+  im.ellipse(8, 9, 6.2, 5.2, main);
+  im.ellipse(7, 7, 3.5, 2.5, light);
+  im.ellipse(8, 10, 3, 2, dent);
   return im;
 }
 
@@ -483,7 +491,9 @@ const TILES = [
   ['sofaL', () => sofa(0), true],
   ['sofaM', () => sofa(1), true],
   ['sofaR', () => sofa(2), true],
-  ['beanbag', beanbag, true],
+  ['beanbag', () => beanbag('orange'), true],
+  ['beanbagTeal', () => beanbag('teal'), true],
+  ['beanbagPurple', () => beanbag('purple'), true],
   ['massageDown', () => massageChair('down'), true],
   ['massageUp', () => massageChair('up'), true],
   ['massageLeft', () => massageChair('left'), true],
@@ -578,7 +588,6 @@ function drawHair(im, gender, dir) {
     im.rect(6, 2, 3, 1, HRH);
     if (!female) im.rect(9, 6, 1, 2, SKS);
   }
-  if (female) im.rect(dir === 'up' ? 10 : 11, 2, 2, 2, '#e86a8a');
 }
 
 function drawBase(im, gender, dir, pose) {
@@ -690,12 +699,19 @@ function addOutline(base, outfit) {
   for (const [x, y] of marks) base.px(x, y, LINE);
 }
 
+// 여자 머리핀은 옷 층에 흰색으로 그려서, 옷 색과 같은 색으로 칠해지게 한다
+function drawHairpin(im, dir) {
+  const x = dir === 'up' ? 10 : 11;
+  im.rect(x, 2, 2, 2, OM);
+  im.px(x + 1, 3, OS);
+}
+
 function buildCharacters() {
   const DIRS = ['down', 'left', 'right', 'up'];
   const POSES = ['idle', 'walk1', 'walk2', 'sit'];
-  const outfitSheet = new Img(4 * 16, 4 * 24);
   for (const gender of ['male', 'female']) {
     const bodySheet = new Img(4 * 16, 4 * 24);
+    const outfitSheet = new Img(4 * 16, 4 * 24);
     DIRS.forEach((dir, row) =>
       POSES.forEach((pose, col) => {
         const d = dir === 'right' ? 'left' : dir;
@@ -703,6 +719,7 @@ function buildCharacters() {
         let o = new Img(16, 24);
         drawBase(b, gender, d, pose);
         drawOutfit(o, d, pose);
+        if (gender === 'female') drawHairpin(o, d);
         if (dir === 'right') {
           b = mirror(b);
           o = mirror(o);
@@ -713,8 +730,8 @@ function buildCharacters() {
       }),
     );
     savePNG(bodySheet, OUT(`sprites/body-${gender}.png`));
+    savePNG(outfitSheet, OUT(`sprites/outfit-${gender}.png`));
   }
-  savePNG(outfitSheet, OUT('sprites/outfit.png'));
 }
 
 // ───────────── 로비 맵 (Tiled JSON) ─────────────
@@ -771,10 +788,10 @@ function buildMap(tilesetImg) {
     [13, 6, 'sofa', 'down', 'sofaM'],
     [14, 6, 'sofa', 'down', 'sofaR'],
     [8, 8, 'massage', 'right', 'massageRight'],
-    [8, 10, 'beanbag', 'right', 'beanbag'],
+    [8, 10, 'beanbag', 'right', 'beanbagTeal'],
     [8, 12, 'massage', 'right', 'massageRight'],
     [18, 8, 'hanging', 'left', 'hanging'],
-    [18, 10, 'beanbag', 'left', 'beanbag'],
+    [18, 10, 'beanbag', 'left', 'beanbagPurple'],
     [18, 12, 'hanging', 'left', 'hanging'],
     [11, 14, 'massage', 'up', 'massageUp'],
     [13, 14, 'hanging', 'up', 'hanging'],
@@ -1003,7 +1020,13 @@ function face() {
 }
 
 const ICONS = {
-  // ── 리액션 9종 ──
+  // ── 리액션 10종 ──
+  hello: () => {
+    const im = fromMap(SMALL_HAND, 5, 4);
+    // 흔드는 손짓 선
+    for (const [x, y] of [[2, 4], [1, 6], [2, 8], [13, 4], [14, 6], [13, 8], [3, 3], [12, 3]]) im.px(x, y, IC.y);
+    return im;
+  },
   fighting: () => {
     const im = fromMap(SMALL_HAND, 1, 6);
     fromMap(SMALL_HAND, 8, 6, im);

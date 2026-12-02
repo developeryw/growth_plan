@@ -105,7 +105,7 @@ export default class LobbyScene extends AreaScene {
     }
     const m = this.mailbox;
     if (Math.hypot(x - (m.x + m.w / 2), y - (m.y + m.h / 2)) < 26) {
-      return { hint: 'E: 건의함에 건의하기', action: () => this.openFeedback() };
+      return { hint: 'E: 건의하기', action: () => this.openFeedback() };
     }
     return null;
   }
@@ -173,7 +173,7 @@ export default class LobbyScene extends AreaScene {
     }
     if (this.entering || this.player.isSitting) return;
     const { x, y } = this.player.feet;
-    const { vx, vy } = this.inputDir();
+    const { vx, vy } = this.moveDir;
     for (const d of this.doors) {
       const [fx, fy] = DIR_VEC[d.facing]; // 문에서 방 안쪽을 보는 방향 → 들어갈 때는 반대로 걷는다
       const r = d.rect;
@@ -193,10 +193,12 @@ export default class LobbyScene extends AreaScene {
   async enterRoom(door) {
     if (!this.session) {
       hud.toast('혼자 모드에서는 게임방에 들어갈 수 없어요.');
+      this.stopWalk();
       this.player.teleport(door.spawn.x, door.spawn.y);
       return;
     }
     this.entering = true;
+    this.stopWalk();
     this.player.move(0, 0);
     // 방 맵의 시작 위치를 미리 알아 두고, 그 자리로 자리를 잡는다
     const roomObjects = this.cache.tilemap.get('room-map').data.layers.find((l) => l.name === 'objects').objects;

@@ -9,12 +9,18 @@ import { openAvatarDialog } from '../ui/avatarDialog.js';
 import { GAME_BY_ID } from '../ui/gameMenu.js';
 import { REACTIONS, AFK_MS } from '../data/reactions.js';
 import * as hud from '../ui/hud.js';
+import { buildWalkGrid, findPath, nearestWalkable } from './pathfind.js';
 
 const SIT_DISTANCE = 20; // 이 거리(px) 안에 있는 좌석에 앉을 수 있다
 const HEARTBEAT_MS = 1000; // 걷는 중에는 1초마다 위치를 한 번 더 알려 오차를 줄인다
 const SNAP_DISTANCE = 48; // 다른 사람 위치가 이만큼 어긋나면 순간이동으로 맞춘다
 const CORRECT_MS = 200; // 작은 오차는 이 시간 동안 부드럽게 따라잡는다
-export const MOVE_HINT = '방향키/WASD 이동 · Enter 채팅 · 1~9 리액션';
+// 화면 아래 조작법 안내 (형식: "키: 설명 | 키: 설명")
+export const MOVE_HINT = '←↑→↓/클릭: 이동 | Enter: 채팅 | 숫자키: 리액션';
+const SIT_HINT = 'E: 일어나기 | Enter: 채팅 | 숫자키: 리액션';
+const TILE = 16;
+const ARRIVE_PX = 2; // 목표 지점에 이만큼 가까워지면 도착
+const STUCK_MS = 600; // 이 시간 동안 거의 못 움직이면 클릭 이동을 멈춘다
 const SEAT_NAMES = { sofa: '3인 소파', massage: '안마의자', beanbag: '빈백', hanging: '행잉 체어', chair: '의자' };
 
 const propsOf = (o) => Object.fromEntries((o.properties || []).map((q) => [q.name, q.value]));
@@ -46,6 +52,9 @@ export default class AreaScene extends Phaser.Scene {
       this.solidLayers.push(layer);
     }
     this.mapSize = { w: map.widthInPixels, h: map.heightInPixels };
+    this.walkGrid = buildWalkGrid(map, this.solidLayers); // 클릭 이동 길찾기용
+    this.path = null;
+    this.moveDir = { vx: 0, vy: 0 };
     this.physics.world.setBounds(0, 0, this.mapSize.w, this.mapSize.h);
 
     this.objects = map.getObjectLayer('objects').objects.map((o) => ({ ...o, props: propsOf(o) }));
@@ -66,9 +75,8 @@ export default class AreaScene extends Phaser.Scene {
     this.seatMarker = this.add.rectangle(0, 0, 18, 18).setStrokeStyle(1, 0xffe08a).setDepth(9).setVisible(false);
     this.tweens.add({ targets: this.seatMarker, alpha: 0.3, duration: 500, yoyo: true, repeat: -1 });
 
-    // W,A,S,D는 '가로채기'를 끄고 등록한다 (켜 두면 채팅창에 w,a,s,d를 칠 수 없다)
+    // 이동은 방향키만 (+ 마우스 클릭)
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.wasd = this.input.keyboard.addKeys('W,A,S,D', false);
     this.input.keyboard.on('keydown-E', () => this.interact());
     this.input.keyboard.on('keydown', (e) => {
       this.lastInputAt = Date.now();
@@ -77,7 +85,14 @@ export default class AreaScene extends Phaser.Scene {
       if (r) this.setReaction(r.type);
     });
     this.lastInputAt = Date.now();
-    this.input.on('pointerdown', () => (this.lastInputAt = Date.now()));
+    // 바닥을 클릭하면 그곳까지 걸어간다 (게시판·키오스크처럼 누를 수 있는 물건을 누른 경우는 제외)
+    this.input.on('pointerdown', (pointer, over) => {
+      this.lastInputAt = Date.now();
+      if (over.length || this.typing || this.leaving) return;
+      this.walkTo(pointer.worldX, pointer.worldY);
+    });
+    // 클릭한 곳 표시
+    this.walkMarker = this.add.circle(0, 0, 3, 0xffe08a, 0.9).setDepth(8).setVisible(false);
 
     hud.bind({
       onStand: () => this.standUp(),
@@ -168,19 +183,23 @@ export default class AreaScene extends Phaser.Scene {
     if (Date.now() - this.lastInputAt > AFK_MS && this.player.reaction !== 'sleep') this.setReaction('sleep');
   }
 
-  // 지금 누르고 있는 방향 (-1, 0, 1)
+  // 지금 누르고 있는 방향키 (-1, 0, 1)
   inputDir() {
     if (this.typing) return { vx: 0, vy: 0 };
     const k = this.cursors;
-    const w = this.wasd;
     return {
-      vx: (k.right.isDown || w.D.isDown ? 1 : 0) - (k.left.isDown || w.A.isDown ? 1 : 0),
-      vy: (k.down.isDown || w.S.isDown ? 1 : 0) - (k.up.isDown || w.W.isDown ? 1 : 0),
+      vx: (k.right.isDown ? 1 : 0) - (k.left.isDown ? 1 : 0),
+      vy: (k.down.isDown ? 1 : 0) - (k.up.isDown ? 1 : 0),
     };
   }
 
   updateMe(time) {
-    const { vx, vy } = this.inputDir();
+    let { vx, vy } = this.inputDir();
+    // 방향키를 누르면 클릭 이동은 취소, 아니면 클릭한 길을 따라간다
+    if (vx || vy) this.stopWalk();
+    else if (this.path) ({ vx, vy } = this.followPath(time));
+    this.moveDir = { vx, vy }; // 문·출구로 걸어 들어가는지 판단할 때 쓴다
+
     if (this.player.isSitting) {
       if (vx !== 0 || vy !== 0) this.standUp(); // 방향키를 누르면 자연스럽게 일어남
     } else {
@@ -189,13 +208,74 @@ export default class AreaScene extends Phaser.Scene {
       this.nearThing = this.nearSeat ? null : this.nearInteraction();
       if (this.nearSeat) {
         this.seatMarker.setPosition(this.nearSeat.cx, this.nearSeat.cy).setVisible(true);
-        hud.setHint(`E: ${SEAT_NAMES[this.nearSeat.kind] || '좌석'}에 앉기 · ${MOVE_HINT}`);
+        hud.setHint(`E: ${SEAT_NAMES[this.nearSeat.kind] || '좌석'}에 앉기 | ${MOVE_HINT}`);
       } else {
         this.seatMarker.setVisible(false);
-        hud.setHint(this.nearThing ? `${this.nearThing.hint} · ${MOVE_HINT}` : MOVE_HINT);
+        hud.setHint(this.nearThing ? `${this.nearThing.hint} | ${MOVE_HINT}` : MOVE_HINT);
       }
     }
     this.syncMe(time);
+  }
+
+  // ── 마우스 클릭 이동 ──
+  // (x, y) 지점까지 길을 찾아 걸어간다. 좌석을 눌렀으면 도착해서 앉는다.
+  walkTo(x, y) {
+    const tileOf = (px, py) => ({ x: Math.floor(px / TILE), y: Math.floor(py / TILE) });
+    const from = tileOf(this.player.feet.x, this.player.feet.y);
+    const clicked = tileOf(x, y);
+    const seat = this.seats.find((s) => tileOf(s.cx, s.cy).x === clicked.x && tileOf(s.cx, s.cy).y === clicked.y);
+    const goal = nearestWalkable(this.walkGrid, clicked, from);
+    if (!goal) return;
+    const tiles = goal.x === from.x && goal.y === from.y ? [] : findPath(this.walkGrid, from, goal);
+    if (!tiles) return;
+    if (this.player.isSitting) this.standUp();
+    // 칸 가운데를 차례로 지나고, 마지막은 누른 지점 (막힌 칸을 눌렀으면 그 옆 칸 가운데)
+    const points = tiles.map((t) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 }));
+    const exact = goal.x === clicked.x && goal.y === clicked.y;
+    points.push(exact ? { x, y } : { x: goal.x * TILE + TILE / 2, y: goal.y * TILE + TILE / 2 });
+    this.path = { points, seat: seat && !this.isSeatTaken(seat) ? seat : null, lastPos: null, lastMoveAt: this.time.now };
+    this.walkMarker.setPosition(points[points.length - 1].x, points[points.length - 1].y).setVisible(true).setAlpha(0.9);
+  }
+
+  followPath(time) {
+    const p = this.path;
+    const { x, y } = this.player.feet;
+    let target = p.points[0];
+    while (target && Math.hypot(target.x - x, target.y - y) <= ARRIVE_PX) {
+      p.points.shift();
+      target = p.points[0];
+    }
+    if (!target) {
+      const seat = p.seat;
+      this.stopWalk();
+      // 좌석을 눌렀던 거면 도착해서 바로 앉는다
+      if (seat && this.findNearSeat() === seat) {
+        this.nearSeat = seat;
+        this.interact();
+      }
+      return { vx: 0, vy: 0 };
+    }
+    // 오래 못 움직이면(다른 사람에게 막힘 등) 멈춘다
+    if (!p.lastPos || Math.hypot(p.lastPos.x - x, p.lastPos.y - y) > 1) {
+      p.lastPos = { x, y };
+      p.lastMoveAt = time;
+    } else if (time - p.lastMoveAt > STUCK_MS) {
+      this.stopWalk();
+      return { vx: 0, vy: 0 };
+    }
+    // 8방향으로만 걷는다 (다른 사람 화면에서 예측하기 쉽게)
+    const dx = target.x - x;
+    const dy = target.y - y;
+    return { vx: Math.abs(dx) > 1 ? Math.sign(dx) : 0, vy: Math.abs(dy) > 1 ? Math.sign(dy) : 0 };
+  }
+
+  stopWalk() {
+    this.path = null;
+    this.walkMarker?.setVisible(false);
+  }
+
+  isSeatTaken(seat) {
+    return [...this.remotes.values()].some((r) => r.player.seat?.id === seat.id);
   }
 
   // ── 내 상태 전송: 출발·방향 전환·정지·앉기/서기 때만, 걷는 중엔 1초마다 한 번 ──
@@ -415,7 +495,8 @@ export default class AreaScene extends Phaser.Scene {
       const seat = this.nearSeat;
       this.player.sitOn(seat);
       this.seatMarker.setVisible(false);
-      hud.setHint(`${SEAT_NAMES[seat.kind] || '좌석'}에 앉아 있어요 · E 또는 방향키: 일어나기`);
+      this.stopWalk();
+      hud.setHint(SIT_HINT);
       hud.showSeatButtons(true, this.hasSeatMenu);
       this.onSat(seat);
     } else if (this.nearThing) {

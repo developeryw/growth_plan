@@ -148,6 +148,7 @@
       #board-count { font-size: 12px; font-family: Galmuri11, sans-serif; color: #c9b48f; font-weight: normal; margin-left: 6px; }
       #board-list {
         display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px;
+        align-items: start; align-content: start; /* 종이가 세로로 늘어나 아래 여백이 생기지 않게 */
         padding: 24px 16px 16px; margin-top: 10px; overflow-y: auto; min-height: 220px;
         background: #c49a6c radial-gradient(#b08458 1px, transparent 1px) 0 0 / 7px 7px;
         border: 6px solid #6e4522; border-radius: 6px;
@@ -299,7 +300,7 @@
       <input id="chat-input" maxlength="100" placeholder="Enter 눌러 채팅" autocomplete="off" />
     </div>
     <div id="hud" class="panel">
-      <span id="hint">방향키/WASD 이동</span>
+      <span id="hint">←↑→↓/클릭: 이동 | Enter: 채팅 | 숫자키: 리액션</span>
       <button id="menu-btn" hidden>게임 고르기</button>
       <button id="stand-btn" hidden>서기</button>
     </div>

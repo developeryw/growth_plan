@@ -18,7 +18,7 @@ function loadImage(key) {
 
 // 게임 속 setTint와 같은 방식(곱하기)으로 흰 옷에 색을 입혀 미리보기를 그린다
 async function drawPreview(canvas, profile) {
-  const [body, outfit] = await Promise.all([loadImage(`body-${profile.gender}`), loadImage('outfit')]);
+  const [body, outfit] = await Promise.all([loadImage(`body-${profile.gender}`), loadImage(`outfit-${profile.gender}`)]);
   const tinted = document.createElement('canvas');
   tinted.width = 16;
   tinted.height = 24;
