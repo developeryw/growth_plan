@@ -142,11 +142,12 @@ feedback/{id}
 5. 단체 게임방 전체 기능
 6. 게시판
 7. 관리자 화면 + 건의함
-8. 봇 30명 부하 테스트 스크립트(`scripts/bots.js`), 다운로드 사용량 측정
+8. 봇 30명 부하 테스트 스크립트(`scripts/bots.js`), 다운로드 사용량 측정 — **스크립트 완료** (`npm run bots`, 에뮬레이터 전용, 끝나면 봇 프로필까지 삭제). 30명·방 동시 입장·정리 모두 정상. 다운로드는 대략치라 실제 사용 후 Firebase 콘솔 사용량으로 확인 필요
 
 ## 명령어
 - `npm run dev` — 로컬 실행 (http://localhost:5173)
 - `npm run build` — 배포용 빌드
 - `npm run art` — 타일셋·캐릭터 PNG 다시 생성 (맵 `lobby.json`은 없을 때만 생성, 초기화는 `npm run art -- --force-map`)
+- `npm run bots` — 에뮬레이터를 켠 상태에서 봇 30명 부하 테스트 (`-- --count 50 --minutes 1`로 조절). 실제 Firebase에는 접속하지 않는다
 - `npm run emulators` — 내 컴퓨터용 Firebase 에뮬레이터 실행(Java 필요). 켠 뒤 http://localhost:5173/?emu 로 접속하면 실제 Firebase 대신 에뮬레이터 사용
 - 배포: `main` 브랜치에 push하면 GitHub Actions가 자동 배포

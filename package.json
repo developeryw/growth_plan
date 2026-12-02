@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "art": "node scripts/make-art.js",
-    "emulators": "npx --yes firebase-tools@15 emulators:start --project demo-growth"
+    "emulators": "npx --yes firebase-tools@15 emulators:start --project demo-growth",
+    "bots": "node scripts/bots.js"
   },
   "dependencies": {
     "firebase": "^13.4.0",
