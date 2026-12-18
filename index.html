@@ -69,7 +69,7 @@
       #menu-btn { pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 1px solid #d4ad3a; border-radius: 6px;
         background: transparent; color: #d4ad3a; font: bold 12px Galmuri11, sans-serif; }
       #menu-btn[hidden], #notice[hidden], #games[hidden],
-      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
+      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #news[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
       #room-bar button[hidden] { display: none; }
 
       /* 알림 토스트 */
@@ -103,6 +103,8 @@
       .modal .actions button, #delegate-list button {
         cursor: pointer; padding: 7px 16px; border: 0; border-radius: 6px; background: #4a3322; color: #f3e3c3; font: bold 12px Galmuri11, sans-serif;
       }
+      #news-list { margin: 6px 0 12px; padding-left: 18px; font: 12px/1.9 Galmuri11, sans-serif; color: #f3e3c3; }
+      #news-list b { color: #d4ad3a; font-weight: 400; }
       .modal .actions button:disabled { opacity: 0.4; cursor: default; }
       .modal .actions button[hidden] { display: none; }
       .modal .actions .danger { background: transparent; border: 1px solid #e07070; color: #e07070; margin-right: auto; }
@@ -374,6 +376,17 @@
         <div id="showcase-list"></div>
         <p id="showcase-note"></p>
         <div class="actions"><button type="button" id="showcase-close">닫기</button></div>
+      </div>
+    </div>
+    <div id="news" class="modal" tabindex="-1" hidden>
+      <div class="panel">
+        <h2><i class="ico ico-dice" aria-hidden="true"></i> <span id="news-title"></span></h2>
+        <ul id="news-list"></ul>
+        <p id="news-footer"></p>
+        <div class="actions">
+          <button type="button" id="news-hide">다시 보지 않기</button>
+          <button type="button" id="news-ok" class="primary">확인</button>
+        </div>
       </div>
     </div>
     <div id="ask" class="modal" tabindex="-1" hidden>

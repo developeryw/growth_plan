@@ -7,6 +7,7 @@ import { openBoard } from '../ui/boardUi.js';
 import { openFeedback } from '../ui/feedbackUi.js';
 import * as hud from '../ui/hud.js';
 import { ask } from '../ui/ask.js';
+import { showNewsIfNeeded } from '../ui/newsUi.js';
 import { icon } from '../ui/icons.js';
 
 const DOOR_DEPTH = 6; // 문 안쪽으로 이만큼(px) 걸어 들어가면 입장
@@ -80,6 +81,17 @@ export default class LobbyScene extends AreaScene {
     this.session?.setArea('lobby');
     this.watchRooms();
     if (this.notice) hud.toast(this.notice);
+    // 새 소식 창 (접속할 때 한 번, [다시 보지 않기]를 누른 소식은 띄우지 않음)
+    this.time.delayedCall(500, () => this.showNews());
+  }
+
+  async showNews() {
+    if (this.leaving || this.session?.kicked) return;
+    this.stopWalk();
+    this.player.move(0, 0);
+    this.setTyping(true);
+    const shown = await showNewsIfNeeded();
+    if (this.sys.isActive() && (shown || this.typing)) this.setTyping(false);
   }
 
   areaLabel() {
