@@ -1,11 +1,14 @@
 [
-  { "id": "boardgames-zone", "name": "보드게임존", "url": "https://boardgames.zone/ko", "mode": "both", "join": "invite-link", "players": "2+" },
-  { "id": "yesno-detective", "name": "예스노 탐정", "url": "https://yesnodetective.com/ko", "mode": "both", "join": "same-url", "players": "2+", "groupNote": "모두 사이트를 연 뒤, 방장이 방을 만들고 참가 코드를 채팅으로 알려 주세요. 팀원은 그 코드를 입력해 들어가요." },
-  { "id": "puzzle-loop", "name": "질긴 고리", "url": "https://ko.puzzle-loop.com/", "mode": "solo", "join": "none", "players": "1" },
-  { "id": "semantle", "name": "꼬맨틀", "url": "https://semantle-ko.newsjel.ly/", "mode": "both", "join": "same-url", "players": "2+" },
-  { "id": "koomantle", "name": "꼬오맨틀", "url": "https://koo.bfy.kr/static/select.html", "mode": "both", "join": "invite-link", "players": "2+", "groupNote": "멀티 플레이 모드로 하세요 (싱글은 사람마다 단어가 달라요)" },
-  { "id": "newmantle", "name": "뉴맨틀", "url": "https://www.newmantle.kr/", "mode": "both", "join": "same-url", "players": "2+" },
-  { "id": "dice-devil", "name": "Dice Devil (데블스 플랜 게임 모음)", "url": "https://quoridorgame.com/ko/", "mode": "both", "join": "invite-link", "players": "2+" },
-  { "id": "murdoku", "name": "머도쿠", "url": "https://murdoku.com/ko/", "mode": "both", "join": "same-url", "players": "2+" },
-  { "id": "devilsplan-fan", "name": "데블스 플랜 팬메이드 게임", "url": "https://devilsplan.jaehan.blog/ko", "mode": "both", "join": "invite-link", "players": "2+", "soloNote": "혼자 할 때는 랜덤방에 입장" }
+  {"id": "boardgames-zone", "name": "보드게임존", "url": "https://boardgames.zone/ko", "mode": "both", "join": "invite-link", "players": "2+"},
+  {"id": "yesno-detective", "name": "예스노 탐정", "url": "https://yesnodetective.com/ko", "mode": "both", "join": "same-url", "players": "2+", "groupNote": "모두 사이트를 연 뒤, 방장이 방을 만들고 참가 코드를 채팅으로 알려 주세요. 팀원은 그 코드를 입력해 들어가요."},
+  {"id": "puzzle-loop", "name": "질긴 고리", "url": "https://ko.puzzle-loop.com/", "mode": "solo", "join": "none", "players": "1"},
+  {"id": "semantle", "name": "꼬맨틀", "url": "https://semantle-ko.newsjel.ly/", "mode": "both", "join": "same-url", "players": "2+"},
+  {"id": "koomantle", "name": "꼬오맨틀", "url": "https://koo.bfy.kr/static/select.html", "mode": "both", "join": "invite-link", "players": "2+", "groupNote": "멀티 플레이 모드로 하세요 (싱글은 사람마다 단어가 달라요)"},
+  {"id": "newmantle", "name": "뉴맨틀", "url": "https://www.newmantle.kr/", "mode": "both", "join": "same-url", "players": "2+"},
+  {"id": "dice-devil", "name": "Dice Devil (데블스 플랜 게임 모음)", "url": "https://quoridorgame.com/ko/", "mode": "both", "join": "invite-link", "players": "2+"},
+  {"id": "murdoku", "name": "머도쿠", "url": "https://murdoku.com/ko/", "mode": "both", "join": "same-url", "players": "2+"},
+  {"id": "devilsplan-fan", "name": "데블스 플랜 팬메이드 게임", "url": "https://devilsplan.jaehan.blog/ko", "mode": "both", "join": "invite-link", "players": "2+", "soloNote": "혼자 할 때는 랜덤방에 입장"},
+  {"id": "rummikub", "name": "루미큐브", "url": "https://rummikub-apps.com/", "mode": "both", "join": "same-url", "players": "2+", "soloNote": "혼자 할 때는 랜덤방에 입장", "groupNote": "모두 사이트를 연 뒤, 방장이 방을 만들고 입장 코드를 채팅으로 알려 주세요. 팀원은 그 코드를 입력해 들어가요."},
+  {"id": "jigsaw", "name": "Jigsaw (직소 퍼즐)", "url": "https://www.jigsawexplorer.com/", "mode": "both", "join": "invite-link", "players": "2+"},
+  {"id": "terraforming-mars", "name": "테라포밍 마스", "url": "https://www.45mars.com/", "mode": "both", "join": "same-url", "players": "2+", "soloNote": "혼자 할 때는 랜덤방에 입장", "groupNote": "모두 사이트를 연 뒤, 방장이 방을 만들고 방 제목을 채팅으로 알려 주세요. 팀원은 그 제목의 방을 찾아 들어가요. (공개방이라 다른 사람도 들어올 수 있어요)"}
 ]
