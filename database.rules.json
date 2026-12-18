@@ -253,6 +253,43 @@
           }
         }
       }
+    },
+    "news": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      ".validate": "newData.hasChildren(['id', 'title', 'at'])",
+      "id": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+      },
+      "title": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+      },
+      "footer": {
+        ".validate": "newData.isString() && newData.val().length <= 200"
+      },
+      "hidden": {
+        ".validate": "newData.isBoolean()"
+      },
+      "at": {
+        ".validate": "newData.val() === now"
+      },
+      "items": {
+        "$i": {
+          ".validate": "$i.matches(/^1?[0-9]$/) && newData.hasChildren(['name'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "desc": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
     }
   }
 }

@@ -1,10 +1,11 @@
 // 관리자 화면: 접속자 수, 방 상태, 닉네임 강제 변경, 게시물 삭제, 건의함
 // 관리자인지는 보안 규칙이 admins/{uid} 로 확인한다. (이 화면을 열어도 관리자가 아니면 아무것도 읽거나 지울 수 없다)
-import { ref, get, onValue, update, remove, push, serverTimestamp } from 'firebase/database';
+import { ref, get, set, onValue, update, remove, push, serverTimestamp } from 'firebase/database';
 import { connect } from '../net/firebase.js';
 import { ROOM_COUNT, ROOM_MAX } from '../net/RoomNet.js';
 import { GAME_BY_ID } from '../ui/gameMenu.js';
 import { icon } from '../ui/icons.js';
+import { loadNews } from '../net/news.js';
 import '../ui/pixel.css';
 import '../ui/icons.css';
 
@@ -63,12 +64,69 @@ async function main() {
   watchRooms();
   watchFeedback();
   watchNotices();
+  setupNews();
   $('load-tree').onclick = loadTree;
   $('clear-tree').onclick = clearTree;
   $('load-users').onclick = loadAllUsers;
   $('load-posts').onclick = loadPosts;
   $('clear-lobby-chat').onclick = () => clearChat('lobby/chat', '로비');
   $('clear-showcase-chat').onclick = () => clearChat('showcase/chat', '게임 전시관');
+}
+
+// ── 새 소식 팝업 ──
+let currentNews = null;
+const itemsToText = (items) => (items || []).map((i) => (i.desc ? `${i.name} | ${i.desc}` : i.name)).join('\n');
+function textToItems(text) {
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 20)
+    .map((l) => {
+      const [name, ...rest] = l.split('|');
+      const desc = rest.join('|').trim().slice(0, 100);
+      return desc ? { name: name.trim().slice(0, 40), desc } : { name: name.trim().slice(0, 40) };
+    })
+    .filter((i) => i.name);
+}
+async function setupNews() {
+  currentNews = await loadNews(db);
+  $('news-title').value = currentNews?.title || '';
+  $('news-items').value = itemsToText(currentNews?.items);
+  $('news-footer').value = currentNews?.footer || '';
+  $('news-state').textContent = currentNews?.hidden
+    ? '지금 상태: 팝업 내림 (아무에게도 안 떠요)'
+    : `지금 상태: 띄우는 중${currentNews?.at ? ` (${time(currentNews.at)} 올림)` : ' (처음 넣어 둔 소식)'}`;
+  const save = async (newId, hidden = false) => {
+    const title = $('news-title').value.trim();
+    if (!title) return ($('news-info').textContent = '제목을 적어 주세요.');
+    const value = {
+      id: newId ? `news-${Date.now()}` : currentNews?.id || `news-${Date.now()}`,
+      title: title.slice(0, 40),
+      items: textToItems($('news-items').value),
+      footer: $('news-footer').value.trim().slice(0, 200),
+      at: serverTimestamp(),
+    };
+    if (hidden) value.hidden = true;
+    try {
+      await set(ref(db, 'news'), value);
+      $('news-info').textContent = hidden
+        ? '팝업을 내렸어요.'
+        : newId
+          ? '올렸어요! 다음에 로비에 들어오는 사람부터 떠요.'
+          : '고쳤어요. (이미 [다시 보지 않기]를 누른 사람에게는 안 떠요)';
+      setupNews();
+    } catch (err) {
+      console.error(err);
+      $('news-info').textContent = `저장하지 못했어요. 보안 규칙을 콘솔에 붙여넣었는지 확인해 주세요. (${err.code || err.message})`;
+    }
+  };
+  $('news-form').onsubmit = (e) => {
+    e.preventDefault();
+    save(true);
+  };
+  $('news-fix').onclick = () => save(false);
+  $('news-hide-all').onclick = () => confirm('새 소식 팝업을 내릴까요? 아무에게도 뜨지 않아요.') && save(false, true);
 }
 
 // ── 공지 ──

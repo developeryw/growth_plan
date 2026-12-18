@@ -1,7 +1,8 @@
-// 로비에 들어오면 띄우는 "새 소식" 창. 내용은 src/data/news.json
+// 로비에 들어오면 띄우는 "새 소식" 창.
+// 내용은 관리자 화면에서 고친 DB의 news 를 쓰고, 아직 한 번도 올린 적이 없으면 src/data/news.json 을 쓴다.
 // [다시 보지 않기]를 누르면 이 브라우저에서는 같은 소식(id)을 다시 띄우지 않는다.
-// 새 소식을 올릴 때 news.json의 id를 바꾸면, 전에 [다시 보지 않기]를 누른 사람에게도 한 번 다시 뜬다.
-import news from '../data/news.json';
+// 관리자가 [새 소식으로 올리기]를 하면 id가 바뀌어, 전에 [다시 보지 않기]를 누른 사람에게도 한 번 다시 뜬다.
+import { loadNews } from '../net/news.js';
 
 const $ = (id) => document.getElementById(id);
 const HIDE_KEY = 'gp-news-hidden';
@@ -31,13 +32,17 @@ $('news-hide').onclick = () => {
   finish?.();
 };
 
+let news = null;
+
 // 띄울 소식이 있으면 창을 열고 닫힐 때까지 기다린다. 띄울 게 없으면 바로 false
-export function showNewsIfNeeded() {
-  if (shownThisVisit || !news?.id || hiddenId() === news.id) return Promise.resolve(false);
-  shownThisVisit = true;
+export async function showNewsIfNeeded(db) {
+  if (shownThisVisit) return false;
+  shownThisVisit = true; // 불러오는 동안 또 부르지 않도록 먼저 표시
+  news = await loadNews(db);
+  if (!news?.id || news.hidden || hiddenId() === news.id) return false;
   $('news-title').textContent = news.title;
   $('news-list').replaceChildren(
-    ...news.items.map((item) => {
+    ...(news.items || []).map((item) => {
       const li = document.createElement('li');
       const b = document.createElement('b');
       b.textContent = item.name;

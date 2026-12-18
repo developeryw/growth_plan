@@ -86,6 +86,23 @@
         </section>
 
         <section>
+          <h2><i class="ico ico-dice" aria-hidden="true"></i> 새 소식 팝업 <span class="sub">로비에 들어올 때 뜨는 창</span></h2>
+          <form id="news-form" class="notice-form">
+            <span class="empty" id="news-state"></span>
+            <input id="news-title" maxlength="40" placeholder="제목 (40자까지) 예) 새 게임이 추가됐어요!" />
+            <textarea id="news-items" rows="5" placeholder="목록: 한 줄에 하나 (20줄까지). '이름 | 설명'처럼 쓰면 이름이 굵게 보여요.&#10;예) 루미큐브 | 숫자 타일을 맞춰 내려놓는 보드게임"></textarea>
+            <input id="news-footer" maxlength="200" placeholder="맨 아래 한 줄 (200자까지, 비워도 돼요)" />
+            <p>
+              <button type="submit" class="primary" id="news-publish">새 소식으로 올리기</button>
+              <button type="button" id="news-fix">내용만 고치기</button>
+              <button type="button" class="danger" id="news-hide-all">팝업 내리기</button>
+              <span class="empty" id="news-info"></span>
+            </p>
+            <span class="empty">· <b>새 소식으로 올리기</b>: [다시 보지 않기]를 누른 사람에게도 다시 떠요.<br />· <b>내용만 고치기</b>: 오타 수정용. 이미 [다시 보지 않기]를 누른 사람에게는 다시 뜨지 않아요.<br />· <b>팝업 내리기</b>: 아무에게도 띄우지 않아요. 다시 띄우려면 [새 소식으로 올리기].</span>
+          </form>
+        </section>
+
+        <section>
           <h2><i class="ico ico-notice" aria-hidden="true"></i> 공지 <span class="sub">로비 입구 왼쪽 공지판에 올라가요. 최대 20개, 넘으면 가장 오래된 공지가 지워져요</span></h2>
           <form id="notice-form" class="notice-form">
             <input id="notice-title" maxlength="40" placeholder="제목 (40자까지)" />

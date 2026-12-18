@@ -60,9 +60,9 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 - 자기 편지는 ×로 떼어 내기, 관리자는 모두 떼어 내기 가능(관리자 화면에서도 목록·전체 삭제). 권한은 보안 규칙으로 확인.
 
 ### 새 소식 창 (로비)
-- 로비에 들어오면 접속당 한 번 "새 소식" 창. 내용은 `src/data/news.json`(`id`, `title`, `items[{name, desc}]`, `footer`).
+- 로비에 들어오면 접속당 한 번 "새 소식" 창. 내용은 DB `news`(`{id, title, items[{name, desc}], footer, hidden?, at}`, 모두 읽기·관리자만 쓰기). 관리자가 한 번도 올린 적 없으면 `src/data/news.json`.
 - [확인]은 이번만 닫기, [다시 보지 않기]는 그 브라우저에서 같은 `id` 소식을 다시 안 띄움(localStorage `gp-news-hidden`).
-- 새 소식을 올릴 때는 **`id`를 새로 바꾼다** → 전에 [다시 보지 않기]를 누른 사람에게도 한 번 다시 뜬다.
+- 관리자 화면 "새 소식 팝업": [새 소식으로 올리기](id 새로 → 다시 보지 않기 누른 사람에게도 다시 뜸) / [내용만 고치기](id 유지, 오타용) / [팝업 내리기](hidden). 목록은 한 줄에 하나, `이름 | 설명`.
 
 ### 게시판 (로비)
 - 상단 중앙 "게시판" 제목 클릭 → 게시 폼: 캡처 1장, 닉네임(자동), 플레이 날짜, 비밀번호 4자리.
@@ -117,7 +117,7 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 
 ### 관리자·건의
 - `admins/{uid}: true`는 Firebase 콘솔에서 수동 지정. 관리자 화면 주소는 `사이트주소/admin/` (관리자가 아니면 그 브라우저의 uid와 지정 방법을 보여 준다).
-- `/admin` 화면: 접속자 수, 방 상태, **공지 올리기·삭제**, 트리 편지 떼어 내기, 로비·게임 전시관 채팅 지우기, 닉네임 강제 변경, 게시물 삭제.
+- `/admin` 화면: 접속자 수, 방 상태, **새 소식 팝업 수정**, **공지 올리기·삭제**, 트리 편지 떼어 내기, 로비·게임 전시관 채팅 지우기, 닉네임 강제 변경, 게시물 삭제.
 - 로비 입구 왼쪽 **공지판** → `notices/{id}` `{title(≤40), text(≤1000), at}` (모두 읽기, 관리자만 쓰기, 최대 20개·넘으면 가장 오래된 것 삭제). 안 읽은 공지가 있으면 이름표에 NEW + 로비 입장 시 알림 (읽은 시각은 localStorage `gp-notice-seen`).
 - 로비 우체통(건의함) → `feedback/{id}` (관리자만 읽기).
 
@@ -141,6 +141,7 @@ board/posts/{id}            { image, name, date, createdAt }
 board/postSecrets/{id}      읽기 불가
 board/deleteTickets/{id}/{uid}
 feedback/{id}
+news                        { id, title, items, footer, hidden?, at } — 새 소식 팝업, 관리자만 쓰기
 notices/{id}                { title, text, at } — 관리자만 쓰기
 tree/notes/{id}             { uid, name, text(≤50), color(0-4), at } — 본인·관리자만 삭제
 ```

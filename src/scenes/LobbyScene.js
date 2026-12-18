@@ -114,7 +114,7 @@ export default class LobbyScene extends AreaScene {
     this.stopWalk();
     this.player.move(0, 0);
     this.setTyping(true);
-    const shown = await showNewsIfNeeded();
+    const shown = await showNewsIfNeeded(this.session?.db);
     if (this.sys.isActive() && (shown || this.typing)) this.setTyping(false);
   }
 
