@@ -63,6 +63,8 @@ async function main() {
   watchRooms();
   watchFeedback();
   watchNotices();
+  $('load-tree').onclick = loadTree;
+  $('clear-tree').onclick = clearTree;
   $('load-users').onclick = loadAllUsers;
   $('load-posts').onclick = loadPosts;
   $('clear-lobby-chat').onclick = () => clearChat('lobby/chat', '로비');
@@ -113,6 +115,47 @@ function watchNotices() {
       $('notice-send').disabled = false;
     }
   };
+}
+
+// ── 트리 편지 (누를 때만 불러온다) ──
+async function loadTree() {
+  const items = Object.entries((await get(ref(db, 'tree/notes'))).val() || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+  $('tree-info').textContent = `${items.length}장`;
+  if (!items.length) return $('tree-admin-list').replaceChildren(el('p', { class: 'empty', text: '붙은 편지가 없어요.' }));
+  $('tree-admin-list').replaceChildren(
+    ...items.map(([id, n]) => {
+      const row = el('div', { class: 'fb' }, [
+        el('div', { class: 'body' }, [el('div', { class: 'meta', text: `${n.name} · ${time(n.at)}` }), n.text]),
+        el('div', {}, [
+          el('button', {
+            type: 'button',
+            class: 'danger',
+            text: '떼어 내기',
+            onclick: async () => {
+              if (!confirm('이 편지를 떼어 낼까요?')) return;
+              await remove(ref(db, `tree/notes/${id}`));
+              row.remove();
+            },
+          }),
+        ]),
+      ]);
+      return row;
+    }),
+  );
+}
+
+async function clearTree() {
+  const keys = Object.keys((await get(ref(db, 'tree/notes'))).val() || {});
+  if (!keys.length) return ($('tree-info').textContent = '붙은 편지가 없어요.');
+  if (!confirm(`트리 편지 ${keys.length}장을 모두 떼어 낼까요? 되돌릴 수 없어요.`)) return;
+  try {
+    await update(ref(db, 'tree/notes'), Object.fromEntries(keys.map((k) => [k, null])));
+    $('tree-info').textContent = `${keys.length}장을 떼어 냈어요.`;
+    $('tree-admin-list').replaceChildren();
+  } catch (err) {
+    console.error(err);
+    $('tree-info').textContent = `떼어 내지 못했어요. (${err.code || err.message})`;
+  }
 }
 
 // ── 채팅 지우기 ──

@@ -469,6 +469,52 @@ function mailbox() {
   return im;
 }
 
+// 크리스마스 트리 (로비 가운데, 16×32를 위·아래 두 칸으로 나눠 쓴다)
+// 층마다 [맨 위 y, 맨 아래 y, 위쪽 반폭, 아래쪽 반폭]
+function drawTreeTiers(im, tiers, cx) {
+  for (const [top, bottom, w0, w1] of tiers)
+    for (let y = top; y <= bottom; y++) {
+      const half = Math.round(w0 + ((w1 - w0) * (y - top)) / Math.max(1, bottom - top));
+      im.rect(cx - half - 1, y, half * 2 + 2, 1, '#173d1e'); // 테두리
+      im.rect(cx - half, y, half * 2, 1, '#2f7a3a');
+      im.rect(cx - half, y, Math.max(1, Math.floor(half / 2)), 1, '#4a9a4a'); // 왼쪽 밝은 면
+    }
+}
+function xmasTreeFull() {
+  const im = new Img(T, T * 2);
+  im.ellipse(8, 30.5, 7.5, 1.5, SHADOW);
+  im.rect(7, 25, 2, 5, '#5c3b23'); // 줄기
+  drawTreeTiers(im, [[4, 10, 1, 4], [9, 17, 2, 6], [15, 26, 3, 7]], 8);
+  // 반짝이 줄 (금색)
+  for (const [x, y] of [[6, 8], [7, 8], [8, 9], [9, 9], [5, 14], [6, 14], [7, 15], [8, 15], [9, 16], [10, 16], [4, 21], [5, 21], [6, 22], [7, 22], [8, 23], [9, 23], [10, 24], [11, 24]])
+    if (im.alpha(x, y)) im.px(x, y, '#e8c048');
+  // 장식 공
+  for (const [x, y, c] of [[9, 6, '#e04848'], [5, 11, '#4f9be8'], [10, 12, '#f7d04a'], [7, 18, '#e04848'], [12, 19, '#a86bd9'], [4, 18, '#f7d04a'], [9, 20, '#4f9be8'], [3, 24, '#e04848'], [12, 25, '#f7d04a'], [6, 25, '#a86bd9']])
+    im.px(x, y, c);
+  // 꼭대기 별
+  im.rect(7, 1, 2, 4, '#f7d04a');
+  im.rect(6, 2, 4, 2, '#f7d04a');
+  im.px(7, 2, '#fff6c0');
+  // 선물 상자
+  im.rect(0, 26, 5, 5, '#b03a3a');
+  im.rect(2, 26, 1, 5, '#f7d04a');
+  im.rect(0, 28, 5, 1, '#f7d04a');
+  im.rect(11, 27, 5, 4, '#2f5fa8');
+  im.rect(13, 27, 1, 4, '#ffffff');
+  im.rect(11, 28, 5, 1, '#ffffff');
+  return im;
+}
+function xmasTree(half) {
+  const full = xmasTreeFull();
+  const im = new Img(T, T);
+  for (let y = 0; y < T; y++)
+    for (let x = 0; x < T; x++) {
+      const s = ((y + half * T) * T + x) * 4;
+      im.d.set(full.d.subarray(s, s + 4), (y * T + x) * 4);
+    }
+  return im;
+}
+
 // 공지판: 나무 다리 위 간판에 노란 공지 종이, 빨간 압정
 function noticeStand() {
   const im = new Img(T, T);
@@ -591,6 +637,8 @@ const TILES = [
   ['corkR', () => corkBoard(2, 0), true],
   ['mailbox', mailbox, true],
   ['noticeStand', noticeStand, true],
+  ['treeTop', () => xmasTree(0), true],
+  ['treeBottom', () => xmasTree(1), true],
   ...ARCADE_COLORS.map((_, i) => [`arcade${i + 1}`, () => arcade(i), true]),
   ['galleryDoorL', () => galleryDoor(false)],
   ['galleryDoorR', () => galleryDoor(true)],
@@ -869,7 +917,9 @@ function buildMap(tilesetImg) {
     [15, 14, 'beanbag', 'up', 'beanbag'],
   ];
   for (const [x, y, , , tile] of seats) set(furnL, x, y, tile);
-  set(furnL, 13, 10, 'table');
+  // 가운데: 크리스마스 트리 (누르면 포스트잇 편지)
+  set(furnL, 13, 9, 'treeTop');
+  set(furnL, 13, 10, 'treeBottom');
   set(furnL, 17, 17, 'mailbox'); // 입구 오른쪽 건의함
   set(furnL, 10, 17, 'noticeStand'); // 입구 왼쪽 공지판
   for (const [x, y] of [[1, 2], [26, 2], [1, 18], [26, 18]]) set(furnL, x, y, 'plant');
@@ -894,6 +944,8 @@ function buildMap(tilesetImg) {
     })),
     // 건의함 우체통
     { id: objId++, name: 'mailbox', type: 'mailbox', x: 17 * T, y: 17 * T, width: T, height: T, rotation: 0, visible: true },
+    // 크리스마스 트리 (위·아래 두 칸)
+    { id: objId++, name: 'tree', type: 'tree', x: 13 * T, y: 9 * T, width: T, height: 2 * T, rotation: 0, visible: true },
     // 공지판 (관리자가 올린 공지)
     { id: objId++, name: 'notices', type: 'notices', x: 10 * T, y: 17 * T, width: T, height: T, rotation: 0, visible: true },
     // 게시판 (클릭하거나 근처에서 E)
@@ -1297,6 +1349,14 @@ const ICONS = {
   },
   mailbox: () => mailbox(),
   notice: () => noticeStand(),
+  tree: () => {
+    const im = new Img(T, T);
+    drawTreeTiers(im, [[2, 6, 1, 3], [5, 10, 2, 5], [9, 13, 3, 6]], 8);
+    im.rect(7, 14, 2, 2, '#5c3b23');
+    im.rect(7, 0, 2, 2, '#f7d04a');
+    for (const [x, y, c] of [[9, 5, '#e04848'], [6, 9, '#4f9be8'], [10, 11, '#f7d04a'], [5, 12, '#e04848']]) im.px(x, y, c);
+    return im;
+  },
   kiosk: () => kiosk(),
   camera: () => {
     const im = new Img(T, T);

@@ -1,5 +1,5 @@
 // 로비: 1인 게임 좌석, 단체 게임방 문 4개
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue, get } from 'firebase/database';
 import AreaScene from './AreaScene.js';
 import { tryEnter, ROOM_MAX } from '../net/RoomNet.js';
 import { openSoloMenu, GAME_BY_ID } from '../ui/gameMenu.js';
@@ -9,6 +9,7 @@ import * as hud from '../ui/hud.js';
 import { ask } from '../ui/ask.js';
 import { showNewsIfNeeded } from '../ui/newsUi.js';
 import { openNotices, closeNotices, lastSeen, latestAt } from '../ui/noticeUi.js';
+import { openTree, closeTree } from '../ui/treeUi.js';
 
 let toastedNoticeAt = 0; // "새 공지" 알림은 같은 공지로 한 번만 (방에 갔다 와도)
 import { icon } from '../ui/icons.js';
@@ -76,6 +77,15 @@ export default class LobbyScene extends AreaScene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.openFeedback());
 
+    // 크리스마스 트리: 클릭하거나 근처에서 E → 포스트잇 편지
+    const tr = this.objectByName('tree');
+    this.tree = { x: tr.x, y: tr.y, w: tr.width, h: tr.height, label: this.makeLabel('board-label', '트리 편지', 'tree') };
+    this.add
+      .zone(tr.x + tr.width / 2, tr.y + tr.height / 2, tr.width, tr.height)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.openTree());
+    this.cleanups.push(closeTree);
+
     // 공지판 (관리자가 올린 공지): 클릭하거나 근처에서 E
     const nb = this.objectByName('notices');
     this.noticeBoard = { x: nb.x, y: nb.y, w: nb.width, h: nb.height, label: this.makeLabel('board-label', '', 'notice') };
@@ -128,6 +138,10 @@ export default class LobbyScene extends AreaScene {
     if (Math.hypot(x - (m.x + m.w / 2), y - (m.y + m.h / 2)) < 26) {
       return { hint: 'E: 건의하기', action: () => this.openFeedback() };
     }
+    const tr = this.tree;
+    if (x >= tr.x - 14 && x <= tr.x + tr.w + 14 && y >= tr.y - 10 && y <= tr.y + tr.h + 16) {
+      return { hint: 'E: 트리에 편지 남기기', action: () => this.openTree() };
+    }
     const nb = this.noticeBoard;
     if (Math.hypot(x - (nb.x + nb.w / 2), y - (nb.y + nb.h / 2)) < 26) {
       return { hint: 'E: 공지 보기', action: () => this.openNoticeBoard() };
@@ -166,6 +180,23 @@ export default class LobbyScene extends AreaScene {
       b.textContent = 'NEW';
       label.append(b);
     }
+  }
+
+  async openTree() {
+    if (this.boardOpen || this.leaving) return;
+    if (!this.session) return hud.toast('혼자 모드에서는 트리 편지를 쓸 수 없어요.');
+    this.boardOpen = true;
+    this.stopWalk();
+    this.player.move(0, 0);
+    this.setTyping(true);
+    const { db, uid } = this.session;
+    // 관리자면 모든 편지에 떼어 내기(×) 버튼 (실제 권한은 보안 규칙이 확인)
+    const isAdmin = await get(ref(db, `admins/${uid}`))
+      .then((s) => s.val() === true)
+      .catch(() => false);
+    await openTree({ db, uid, name: this.profile.name, isAdmin });
+    this.boardOpen = false;
+    if (this.sys.isActive()) this.setTyping(false);
   }
 
   async openNoticeBoard() {
@@ -248,7 +279,7 @@ export default class LobbyScene extends AreaScene {
 
   // ── 매 프레임: 문 이름표 위치, 문으로 들어가는지 확인 ──
   areaUpdate() {
-    for (const thing of [this.board, this.mailbox, this.noticeBoard]) {
+    for (const thing of [this.board, this.mailbox, this.noticeBoard, this.tree]) {
       const tp = this.toScreen(thing.x + thing.w / 2, thing.y);
       thing.label.style.transform = `translate(${Math.round(tp.x)}px, ${Math.round(tp.y)}px)`;
     }
