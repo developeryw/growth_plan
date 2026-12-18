@@ -79,7 +79,7 @@ export default class LobbyScene extends AreaScene {
 
     // 크리스마스 트리: 클릭하거나 근처에서 E → 포스트잇 편지
     const tr = this.objectByName('tree');
-    this.tree = { x: tr.x, y: tr.y, w: tr.width, h: tr.height, label: this.makeLabel('board-label', '트리 편지', 'tree') };
+    this.tree = { x: tr.x, y: tr.y, w: tr.width, h: tr.height }; // 이름표 없이 트리만
     this.add
       .zone(tr.x + tr.width / 2, tr.y + tr.height / 2, tr.width, tr.height)
       .setInteractive({ useHandCursor: true })
@@ -279,7 +279,7 @@ export default class LobbyScene extends AreaScene {
 
   // ── 매 프레임: 문 이름표 위치, 문으로 들어가는지 확인 ──
   areaUpdate() {
-    for (const thing of [this.board, this.mailbox, this.noticeBoard, this.tree]) {
+    for (const thing of [this.board, this.mailbox, this.noticeBoard]) {
       const tp = this.toScreen(thing.x + thing.w / 2, thing.y);
       thing.label.style.transform = `translate(${Math.round(tp.x)}px, ${Math.round(tp.y)}px)`;
     }
