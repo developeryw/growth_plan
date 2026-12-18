@@ -16,10 +16,17 @@
         "color": {
           ".validate": "newData.isNumber()"
         },
+        "firstAt": {
+          ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)"
+        },
+        "lastAt": {
+          ".validate": "newData.val() === now || newData.val() === data.val()"
+        },
         "$other": {
           ".validate": false
         }
-      }
+      },
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true"
     },
     "presence": {
       "$uid": {

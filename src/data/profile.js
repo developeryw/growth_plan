@@ -1,5 +1,6 @@
 // 사용자 프로필 { name, gender, color } — DB의 users/{uid}에 저장한다
-import { ref, get, set } from 'firebase/database';
+// (같은 곳에 firstAt: 처음 온 시각, lastAt: 마지막 접속 시각도 기록 — 관리자 화면 '전체 사용자'용)
+import { ref, get, update, serverTimestamp } from 'firebase/database';
 
 const ADJECTIVES = ['졸린', '배고픈', '신난', '수줍은', '용감한', '느긋한', '똑똑한', '엉뚱한', '행복한', '씩씩한', '조용한', '반짝이는'];
 const ANIMALS = ['너구리', '고양이', '펭귄', '수달', '판다', '여우', '토끼', '고슴도치', '부엉이', '다람쥐', '햄스터', '알파카'];
@@ -25,8 +26,16 @@ export async function getProfile(db, uid) {
   return snap.val();
 }
 
-export function saveProfile(db, uid, profile) {
-  return set(ref(db, `users/${uid}`), profile);
+// 이름·성별·색만 바꾼다 (firstAt·lastAt은 그대로 둔다)
+export function saveProfile(db, uid, { name, gender, color }) {
+  return update(ref(db, `users/${uid}`), { name, gender, color });
+}
+
+// 접속할 때마다 마지막 접속 시각을, 처음이면 처음 온 시각도 기록한다
+export function recordVisit(db, uid, profile) {
+  const visit = { lastAt: serverTimestamp() };
+  if (!profile?.firstAt) visit.firstAt = serverTimestamp();
+  return update(ref(db, `users/${uid}`), visit).catch((err) => console.warn('접속 기록 실패 (보안 규칙 확인)', err));
 }
 
 // 다른 사람의 프로필 (처음 볼 때 한 번만 읽고, 바꿨다는 표시 version(profileV)이 달라지면 다시 읽는다)

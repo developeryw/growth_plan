@@ -5,7 +5,7 @@ import RoomScene from './scenes/RoomScene.js';
 import ShowcaseScene from './scenes/ShowcaseScene.js';
 import { connect } from './net/firebase.js';
 import Session from './net/Session.js';
-import { getProfile, saveProfile } from './data/profile.js';
+import { getProfile, saveProfile, recordVisit } from './data/profile.js';
 import { openAvatarDialog } from './ui/avatarDialog.js';
 import * as hud from './ui/hud.js';
 import './ui/pixel.css';
@@ -26,6 +26,8 @@ async function boot() {
       if (conn) await saveProfile(conn.db, conn.uid, profile);
     }
     if (conn) {
+      recordVisit(conn.db, conn.uid, profile); // 기다리지 않는다
+      profile = { name: profile.name, gender: profile.gender, color: profile.color };
       session = new Session(conn.db, conn.uid);
       session.start();
     }

@@ -67,7 +67,7 @@ async function main() {
   setupNews();
   $('load-tree').onclick = loadTree;
   $('clear-tree').onclick = clearTree;
-  $('load-users').onclick = loadAllUsers;
+  watchUsers();
   $('load-posts').onclick = loadPosts;
   $('clear-lobby-chat').onclick = () => clearChat('lobby/chat', '로비');
   $('clear-showcase-chat').onclick = () => clearChat('showcase/chat', '게임 전시관');
@@ -238,24 +238,28 @@ async function clearChat(path, label) {
 // ── 접속자 ──
 let online = {};
 function watchPresence() {
-  onValue(ref(db, 'presence'), async (snap) => {
+  onValue(ref(db, 'presence'), (snap) => {
     online = snap.val() || {};
-    const entries = Object.entries(online);
-    $('online-count').textContent = entries.length;
-    const byArea = {};
-    for (const [, p] of entries) byArea[p.area] = (byArea[p.area] || 0) + 1;
-    $('area-chips').replaceChildren(
-      ...Object.entries(byArea).map(([a, n]) => el('span', { class: 'chip', text: `${AREA_NAMES[a] || a} ${n}` })),
-      ' ',
-    );
-    const rows = await Promise.all(
-      entries
-        .sort((a, b) => (a[1].at || 0) - (b[1].at || 0))
-        .map(async ([u, p]) => el('tr', {}, [el('td', { text: await nameOf(u) }), el('td', { text: AREA_NAMES[p.area] || p.area }), el('td', { text: time(p.at) })])),
-    );
-    $('online-list').replaceChildren(...(rows.length ? rows : [el('tr', {}, [el('td', { class: 'empty', text: '접속한 사람이 없어요.', colSpan: 3 })])]));
-    if (!usersLoaded) renderUsers(Object.keys(online));
+    renderOnline();
+    renderUsers();
   });
+}
+
+async function renderOnline() {
+  const entries = Object.entries(online);
+  $('online-count').textContent = entries.length;
+  const byArea = {};
+  for (const [, p] of entries) byArea[p.area] = (byArea[p.area] || 0) + 1;
+  $('area-chips').replaceChildren(
+    ...Object.entries(byArea).map(([a, n]) => el('span', { class: 'chip', text: `${AREA_NAMES[a] || a} ${n}` })),
+    ' ',
+  );
+  const rows = await Promise.all(
+    entries
+      .sort((a, b) => (a[1].at || 0) - (b[1].at || 0))
+      .map(async ([u, p]) => el('tr', {}, [el('td', { text: await nameOf(u) }), el('td', { text: AREA_NAMES[p.area] || p.area }), el('td', { text: time(p.at) })])),
+  );
+  $('online-list').replaceChildren(...(rows.length ? rows : [el('tr', {}, [el('td', { class: 'empty', text: '접속한 사람이 없어요.', colSpan: 3 })])]));
 }
 
 // ── 방 상태 (작은 값들만 구독: 위치·채팅은 받지 않는다) ──
@@ -297,37 +301,65 @@ async function renderRooms() {
 }
 
 // ── 닉네임 강제 변경 ──
-let usersLoaded = false;
-async function loadAllUsers() {
-  const all = (await get(ref(db, 'users'))).val() || {};
-  for (const [u, p] of Object.entries(all)) names.set(u, Promise.resolve(p.name));
-  usersLoaded = true;
-  $('users-info').textContent = `전체 ${Object.keys(all).length}명`;
-  renderUsers(Object.keys(all));
+// ── 전체 사용자 (실시간 구독: 누가 닉네임을 바꾸면 바로 반영) ──
+let users = {};
+const userRows = new Map(); // uid → 표의 한 줄 (다시 그릴 때 적던 '새 이름'이 지워지지 않도록 줄을 재사용)
+const date = (ms) => (ms ? new Date(ms).toLocaleDateString('ko-KR', { year: '2-digit', month: 'numeric', day: 'numeric' }) : '—');
+function watchUsers() {
+  onValue(
+    ref(db, 'users'),
+    (snap) => {
+      users = snap.val() || {};
+      for (const [u, p] of Object.entries(users)) names.set(u, Promise.resolve(p.name || '(이름 없음)'));
+      renderUsers();
+      renderOnline(); // 접속자 표의 이름도 새로
+    },
+    (err) => {
+      console.error(err);
+      $('users-info').textContent = '불러오지 못했어요. 보안 규칙을 콘솔에 붙여넣었는지 확인해 주세요.';
+    },
+  );
 }
 
-async function renderUsers(uids) {
-  const rows = await Promise.all(
-    uids.map(async (u) => {
-      const input = el('input', { maxLength: 12, placeholder: '새 이름' });
-      const save = el('button', {
-        type: 'button',
-        text: '변경',
-        onclick: async () => {
-          const name = input.value.trim().slice(0, 12);
-          if (!name) return;
-          await update(ref(db, `users/${u}`), { name });
-          names.set(u, Promise.resolve(name));
-          current.textContent = name;
-          input.value = '';
-          save.textContent = '바꿨어요';
-        },
-      });
-      const current = el('td', { text: await nameOf(u) });
-      return el('tr', {}, [current, el('td', {}, [input]), el('td', {}, [save]), (online[u] ? el('td', { class: 'online' }, [icon('dot'), ' 접속 중']) : el('td'))]);
+function userRow(u) {
+  if (userRows.has(u)) return userRows.get(u);
+  const input = el('input', { maxLength: 12, placeholder: '새 이름' });
+  const save = el('button', {
+    type: 'button',
+    text: '변경',
+    onclick: async () => {
+      const name = input.value.trim().slice(0, 12);
+      if (!name) return;
+      await update(ref(db, `users/${u}`), { name });
+      input.value = '';
+      save.textContent = '바꿨어요';
+      setTimeout(() => (save.textContent = '변경'), 2000);
+    },
+  });
+  const row = { tr: null, name: el('td'), first: el('td'), last: el('td'), state: el('td') };
+  row.tr = el('tr', {}, [row.name, row.first, row.last, row.state, el('td', {}, [input]), el('td', {}, [save])]);
+  userRows.set(u, row);
+  return row;
+}
+
+function renderUsers() {
+  const list = Object.entries(users).sort(
+    ([a, pa], [b, pb]) => Boolean(online[b]) - Boolean(online[a]) || (pb.lastAt || 0) - (pa.lastAt || 0),
+  );
+  const onlineCount = list.filter(([u]) => online[u]).length;
+  $('users-info').textContent = `총 ${list.length}명 · 지금 접속 ${onlineCount}명`;
+  for (const u of userRows.keys()) if (!users[u]) userRows.delete(u);
+  $('user-list').replaceChildren(
+    ...list.map(([u, p]) => {
+      const row = userRow(u);
+      row.name.textContent = p.name || '(이름 없음)';
+      row.first.textContent = date(p.firstAt);
+      row.last.textContent = online[u] ? '지금' : p.lastAt ? time(p.lastAt) : '—';
+      row.state.className = online[u] ? 'online' : '';
+      row.state.replaceChildren(...(online[u] ? [icon('dot'), ` ${AREA_NAMES[online[u].area] || online[u].area}`] : []));
+      return row.tr;
     }),
   );
-  $('user-list').replaceChildren(...rows);
 }
 
 // ── 게시판 (불러오기 버튼을 누를 때만 읽는다: 이미지가 커서) ──
