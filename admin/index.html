@@ -43,6 +43,9 @@
       .fb .body { flex: 1; white-space: pre-wrap; word-break: break-word; }
       .fb .meta { color: var(--muted); font-size: 12px; font-family: Galmuri11, sans-serif; margin-bottom: 2px; }
       .empty { color: var(--muted); }
+      .notice-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+      .notice-form p { margin: 0; }
+      textarea { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #1e140b; color: var(--text); font: 12px/1.6 Galmuri11, sans-serif; resize: vertical; }
       .steps li { margin-bottom: 6px; }
     </style>
   </head>
@@ -80,6 +83,16 @@
         <section>
           <h2><i class="ico ico-door" aria-hidden="true"></i> 단체 게임방</h2>
           <div class="rooms" id="rooms"></div>
+        </section>
+
+        <section>
+          <h2><i class="ico ico-notice" aria-hidden="true"></i> 공지 <span class="sub">로비 입구 왼쪽 공지판에 올라가요. 최대 20개, 넘으면 가장 오래된 공지가 지워져요</span></h2>
+          <form id="notice-form" class="notice-form">
+            <input id="notice-title" maxlength="40" placeholder="제목 (40자까지)" />
+            <textarea id="notice-text" rows="4" maxlength="1000" placeholder="내용 (1000자까지, 비워도 돼요)"></textarea>
+            <p><button type="submit" class="primary" id="notice-send">올리기</button> <span class="empty" id="notice-info"></span></p>
+          </form>
+          <div id="notice-list"></div>
         </section>
 
         <section>

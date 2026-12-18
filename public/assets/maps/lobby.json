@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 6,
- "nextobjectid": 21,
+ "nextobjectid": 22,
  "layers": [
   {
    "id": 1,
@@ -1212,8 +1212,8 @@
     4,
     5,
     4,
-    64,
     65,
+    66,
     4,
     5,
     6,
@@ -2223,7 +2223,7 @@
     0,
     0,
     0,
-    0,
+    57,
     0,
     0,
     0,
@@ -2612,6 +2612,17 @@
     },
     {
      "id": 15,
+     "name": "notices",
+     "type": "notices",
+     "x": 160,
+     "y": 272,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 16,
      "name": "board",
      "type": "board",
      "x": 192,
@@ -2622,7 +2633,7 @@
      "visible": true
     },
     {
-     "id": 16,
+     "id": 17,
      "name": "room-door-1",
      "type": "door",
      "x": 0,
@@ -2645,7 +2656,7 @@
      ]
     },
     {
-     "id": 17,
+     "id": 18,
      "name": "room-door-2",
      "type": "door",
      "x": 0,
@@ -2668,7 +2679,7 @@
      ]
     },
     {
-     "id": 18,
+     "id": 19,
      "name": "room-door-3",
      "type": "door",
      "x": 432,
@@ -2691,7 +2702,7 @@
      ]
     },
     {
-     "id": 19,
+     "id": 20,
      "name": "room-door-4",
      "type": "door",
      "x": 432,
@@ -2714,7 +2725,7 @@
      ]
     },
     {
-     "id": 20,
+     "id": 21,
      "name": "showcase-door",
      "type": "showcase-door",
      "x": 320,
@@ -3184,6 +3195,16 @@
     },
     {
      "id": 62,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 63,
      "properties": [
       {
        "name": "collides",

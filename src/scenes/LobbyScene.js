@@ -8,6 +8,9 @@ import { openFeedback } from '../ui/feedbackUi.js';
 import * as hud from '../ui/hud.js';
 import { ask } from '../ui/ask.js';
 import { showNewsIfNeeded } from '../ui/newsUi.js';
+import { openNotices, closeNotices, lastSeen, latestAt } from '../ui/noticeUi.js';
+
+let toastedNoticeAt = 0; // "새 공지" 알림은 같은 공지로 한 번만 (방에 갔다 와도)
 import { icon } from '../ui/icons.js';
 
 const DOOR_DEPTH = 6; // 문 안쪽으로 이만큼(px) 걸어 들어가면 입장
@@ -73,6 +76,16 @@ export default class LobbyScene extends AreaScene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.openFeedback());
 
+    // 공지판 (관리자가 올린 공지): 클릭하거나 근처에서 E
+    const nb = this.objectByName('notices');
+    this.noticeBoard = { x: nb.x, y: nb.y, w: nb.width, h: nb.height, label: this.makeLabel('board-label', '', 'notice') };
+    this.add
+      .zone(nb.x + nb.width / 2, nb.y + nb.height / 2, nb.width, nb.height)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.openNoticeBoard());
+    this.notices = [];
+    this.renderNoticeLabel();
+
     // 시작 위치: 처음이면 입구, 방·전시관에서 나왔으면 그 문 앞
     const door = this.fromShowcase ? this.showcaseDoor : this.doors.find((d) => d.room === this.fromRoom);
     const spawn = door ? door.spawn : this.objectByName('spawn');
@@ -80,6 +93,7 @@ export default class LobbyScene extends AreaScene {
     this.startNet('lobby');
     this.session?.setArea('lobby');
     this.watchRooms();
+    this.watchNotices();
     if (this.notice) hud.toast(this.notice);
     // 새 소식 창 (접속할 때 한 번, [다시 보지 않기]를 누른 소식은 띄우지 않음)
     this.time.delayedCall(500, () => this.showNews());
@@ -114,7 +128,58 @@ export default class LobbyScene extends AreaScene {
     if (Math.hypot(x - (m.x + m.w / 2), y - (m.y + m.h / 2)) < 26) {
       return { hint: 'E: 건의하기', action: () => this.openFeedback() };
     }
+    const nb = this.noticeBoard;
+    if (Math.hypot(x - (nb.x + nb.w / 2), y - (nb.y + nb.h / 2)) < 26) {
+      return { hint: 'E: 공지 보기', action: () => this.openNoticeBoard() };
+    }
     return null;
+  }
+
+  // 공지는 몇 개 안 되는 작은 데이터라 로비에 있는 동안 구독한다 (새 공지가 올라오면 바로 알림)
+  watchNotices() {
+    if (!this.session) return;
+    this.cleanups.push(
+      closeNotices,
+      onValue(
+        ref(this.session.db, 'notices'),
+        (s) => {
+          this.notices = Object.values(s.val() || {});
+          this.renderNoticeLabel();
+          const latest = latestAt(this.notices);
+          if (latest > lastSeen() && latest > toastedNoticeAt) {
+            toastedNoticeAt = latest;
+            hud.toast('새 공지가 있어요! 입구 왼쪽 공지판을 확인해 주세요.', 5000);
+          }
+        },
+        (err) => console.warn('공지를 불러오지 못했어요 (보안 규칙 확인)', err),
+      ),
+    );
+  }
+
+  renderNoticeLabel() {
+    const fresh = latestAt(this.notices) > lastSeen();
+    const label = this.noticeBoard.label;
+    label.replaceChildren(icon('notice'), ' 공지판');
+    if (fresh) {
+      const b = document.createElement('span');
+      b.className = 'badge-new';
+      b.textContent = 'NEW';
+      label.append(b);
+    }
+  }
+
+  async openNoticeBoard() {
+    if (this.boardOpen || this.leaving) return;
+    if (!this.session) return hud.toast('혼자 모드에서는 공지판을 볼 수 없어요.');
+    this.boardOpen = true;
+    this.stopWalk();
+    this.player.move(0, 0);
+    this.setTyping(true);
+    await openNotices(this.notices);
+    this.boardOpen = false;
+    if (!this.sys.isActive()) return;
+    this.renderNoticeLabel();
+    this.setTyping(false);
   }
 
   async openFeedback() {
@@ -183,7 +248,7 @@ export default class LobbyScene extends AreaScene {
 
   // ── 매 프레임: 문 이름표 위치, 문으로 들어가는지 확인 ──
   areaUpdate() {
-    for (const thing of [this.board, this.mailbox]) {
+    for (const thing of [this.board, this.mailbox, this.noticeBoard]) {
       const tp = this.toScreen(thing.x + thing.w / 2, thing.y);
       thing.label.style.transform = `translate(${Math.round(tp.x)}px, ${Math.round(tp.y)}px)`;
     }

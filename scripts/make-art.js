@@ -469,6 +469,21 @@ function mailbox() {
   return im;
 }
 
+// 공지판: 나무 다리 위 간판에 노란 공지 종이, 빨간 압정
+function noticeStand() {
+  const im = new Img(T, T);
+  im.ellipse(8, 15, 6, 1.5, SHADOW);
+  im.rect(3, 9, 1, 6, '#5c3b23'); // 다리
+  im.rect(12, 9, 1, 6, '#5c3b23');
+  im.rect(1, 1, 14, 10, '#5c3b23'); // 나무 테
+  im.rect(2, 2, 12, 8, '#8a5a32');
+  im.rect(4, 3, 8, 6, '#f7e08a'); // 공지 종이
+  im.rect(4, 8, 8, 1, '#d9bf62');
+  for (const y of [5, 7]) im.rect(5, y, 6, 1, '#8a6a2a'); // 글씨 줄
+  im.rect(7, 3, 2, 1, '#e04848'); // 압정
+  return im;
+}
+
 // 오락기 (게임 전시관). 조마다 몸체 색이 다르다: [어두운 테두리, 몸체, 밝은 면]
 const ARCADE_COLORS = [
   ['#5a1620', '#b03a3a', '#d86060'], // 1조 빨강
@@ -575,6 +590,7 @@ const TILES = [
   ['corkM2', () => corkBoard(1, 2), true],
   ['corkR', () => corkBoard(2, 0), true],
   ['mailbox', mailbox, true],
+  ['noticeStand', noticeStand, true],
   ...ARCADE_COLORS.map((_, i) => [`arcade${i + 1}`, () => arcade(i), true]),
   ['galleryDoorL', () => galleryDoor(false)],
   ['galleryDoorR', () => galleryDoor(true)],
@@ -855,6 +871,7 @@ function buildMap(tilesetImg) {
   for (const [x, y, , , tile] of seats) set(furnL, x, y, tile);
   set(furnL, 13, 10, 'table');
   set(furnL, 17, 17, 'mailbox'); // 입구 오른쪽 건의함
+  set(furnL, 10, 17, 'noticeStand'); // 입구 왼쪽 공지판
   for (const [x, y] of [[1, 2], [26, 2], [1, 18], [26, 18]]) set(furnL, x, y, 'plant');
 
   let objId = 1;
@@ -877,6 +894,8 @@ function buildMap(tilesetImg) {
     })),
     // 건의함 우체통
     { id: objId++, name: 'mailbox', type: 'mailbox', x: 17 * T, y: 17 * T, width: T, height: T, rotation: 0, visible: true },
+    // 공지판 (관리자가 올린 공지)
+    { id: objId++, name: 'notices', type: 'notices', x: 10 * T, y: 17 * T, width: T, height: T, rotation: 0, visible: true },
     // 게시판 (클릭하거나 근처에서 E)
     { id: objId++, name: 'board', type: 'board', x: 12 * T, y: 1 * T, width: 4 * T, height: T, rotation: 0, visible: true },
     // 단체 게임방 문: facing = 방에서 나왔을 때 바라보는 방향
@@ -1277,6 +1296,7 @@ const ICONS = {
     return im;
   },
   mailbox: () => mailbox(),
+  notice: () => noticeStand(),
   kiosk: () => kiosk(),
   camera: () => {
     const im = new Img(T, T);

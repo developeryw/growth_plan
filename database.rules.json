@@ -207,6 +207,25 @@
           ".validate": "newData.val() === auth.uid"
         }
       }
+    },
+    "notices": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['title', 'text', 'at'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "at": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

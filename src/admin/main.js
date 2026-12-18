@@ -1,6 +1,6 @@
 // 관리자 화면: 접속자 수, 방 상태, 닉네임 강제 변경, 게시물 삭제, 건의함
 // 관리자인지는 보안 규칙이 admins/{uid} 로 확인한다. (이 화면을 열어도 관리자가 아니면 아무것도 읽거나 지울 수 없다)
-import { ref, get, onValue, update, remove } from 'firebase/database';
+import { ref, get, onValue, update, remove, push, serverTimestamp } from 'firebase/database';
 import { connect } from '../net/firebase.js';
 import { ROOM_COUNT, ROOM_MAX } from '../net/RoomNet.js';
 import { GAME_BY_ID } from '../ui/gameMenu.js';
@@ -62,10 +62,57 @@ async function main() {
   watchPresence();
   watchRooms();
   watchFeedback();
+  watchNotices();
   $('load-users').onclick = loadAllUsers;
   $('load-posts').onclick = loadPosts;
   $('clear-lobby-chat').onclick = () => clearChat('lobby/chat', '로비');
   $('clear-showcase-chat').onclick = () => clearChat('showcase/chat', '게임 전시관');
+}
+
+// ── 공지 ──
+const NOTICE_MAX = 20;
+let notices = []; // [id, 공지] 오래된 것부터
+function watchNotices() {
+  onValue(ref(db, 'notices'), (snap) => {
+    notices = Object.entries(snap.val() || {}).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+    if (!notices.length) return $('notice-list').replaceChildren(el('p', { class: 'empty', text: '아직 올린 공지가 없어요.' }));
+    $('notice-list').replaceChildren(
+      ...[...notices].reverse().map(([id, n]) =>
+        el('div', { class: 'fb' }, [
+          el('div', { class: 'body' }, [el('div', { class: 'meta', text: time(n.at) }), el('b', { text: n.title }), n.text ? `\n${n.text}` : '']),
+          el('div', {}, [
+            el('button', {
+              type: 'button',
+              class: 'danger',
+              text: '삭제',
+              onclick: () => confirm(`'${n.title}' 공지를 삭제할까요?`) && remove(ref(db, `notices/${id}`)),
+            }),
+          ]),
+        ]),
+      ),
+    );
+  });
+  $('notice-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const title = $('notice-title').value.trim();
+    const text = $('notice-text').value.trim();
+    if (!title) return ($('notice-info').textContent = '제목을 적어 주세요.');
+    $('notice-send').disabled = true;
+    try {
+      // 새 공지 + (20개가 넘으면) 가장 오래된 공지 삭제를 한 번에
+      const changes = { [push(ref(db, 'notices')).key]: { title: title.slice(0, 40), text: text.slice(0, 1000), at: serverTimestamp() } };
+      for (const [id] of notices.slice(0, Math.max(0, notices.length + 1 - NOTICE_MAX))) changes[id] = null;
+      await update(ref(db, 'notices'), changes);
+      $('notice-title').value = '';
+      $('notice-text').value = '';
+      $('notice-info').textContent = '올렸어요! 로비에 있는 사람에게 바로 알림이 가요.';
+    } catch (err) {
+      console.error(err);
+      $('notice-info').textContent = `올리지 못했어요. 보안 규칙을 콘솔에 붙여넣었는지 확인해 주세요. (${err.code || err.message})`;
+    } finally {
+      $('notice-send').disabled = false;
+    }
+  };
 }
 
 // ── 채팅 지우기 ──

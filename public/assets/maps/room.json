@@ -1714,6 +1714,16 @@
        "value": true
       }
      ]
+    },
+    {
+     "id": 63,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
     }
    ]
   }

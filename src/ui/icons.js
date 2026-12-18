@@ -1,6 +1,6 @@
 // 도트 아이콘 (이모지 대신). 그림은 public/assets/icons.png, 위치는 icons.css (둘 다 scripts/make-art.js 가 만든다)
 // 이름: fighting hand win lose clap think heart again sleep dice crown lock unlock pin mailbox kiosk
-//       camera clipboard pointer people door pencil wrench dot
+//       camera clipboard pointer people door pencil wrench dot notice
 
 // <i class="ico ico-이름"> 요소. scale 2면 32×32
 export function icon(name, scale = 1) {

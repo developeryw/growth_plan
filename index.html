@@ -69,7 +69,7 @@
       #menu-btn { pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 1px solid #d4ad3a; border-radius: 6px;
         background: transparent; color: #d4ad3a; font: bold 12px Galmuri11, sans-serif; }
       #menu-btn[hidden], #notice[hidden], #games[hidden],
-      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #news[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
+      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #news[hidden], #announce[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
       #room-bar button[hidden] { display: none; }
 
       /* 알림 토스트 */
@@ -103,6 +103,14 @@
       .modal .actions button, #delegate-list button {
         cursor: pointer; padding: 7px 16px; border: 0; border-radius: 6px; background: #4a3322; color: #f3e3c3; font: bold 12px Galmuri11, sans-serif;
       }
+      #announce-list { max-height: 55vh; overflow-y: auto; margin: 6px 0 12px; min-width: min(420px, 80vw); }
+      .announce-item { border-bottom: 1px dashed #6e4a2d; padding: 8px 0; }
+      .announce-item:last-child { border-bottom: 0; }
+      .announce-item b { color: #d4ad3a; font: 13px Galmuri11, sans-serif; }
+      .announce-item .when { color: #c9b48f; font-size: 11px; margin-left: 6px; }
+      .announce-item .new { color: #ff9b8a; font-size: 11px; margin-left: 4px; }
+      .announce-item p { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; font: 12px/1.7 Galmuri11, sans-serif; color: #f3e3c3; }
+      .board-label .badge-new { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #e04848; color: #fff; font-size: 10px; }
       #news-list { margin: 6px 0 12px; padding-left: 18px; font: 12px/1.9 Galmuri11, sans-serif; color: #f3e3c3; }
       #news-list b { color: #d4ad3a; font-weight: 400; }
       .modal .actions button:disabled { opacity: 0.4; cursor: default; }
@@ -376,6 +384,15 @@
         <div id="showcase-list"></div>
         <p id="showcase-note"></p>
         <div class="actions"><button type="button" id="showcase-close">닫기</button></div>
+      </div>
+    </div>
+    <div id="announce" class="modal" tabindex="-1" hidden>
+      <div class="panel">
+        <h2><i class="ico ico-notice" aria-hidden="true"></i> 공지</h2>
+        <div id="announce-list"></div>
+        <div class="actions">
+          <button type="button" id="announce-ok" class="primary">닫기</button>
+        </div>
       </div>
     </div>
     <div id="news" class="modal" tabindex="-1" hidden>
