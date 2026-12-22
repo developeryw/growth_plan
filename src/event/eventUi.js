@@ -47,7 +47,6 @@ function modal(id, setup) {
 let lastWrongAt = 0;
 export function openBook(n) {
   return modal('book', (close) => {
-    $('book-room').textContent = `방 ${n}의 책`;
     $('book-question').textContent = '책을 펼치는 중…';
     $('book-msg').textContent = '';
     $('book-close').onclick = close;
