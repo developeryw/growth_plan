@@ -274,9 +274,17 @@ export function openShelf() {
 }
 
 // ── 지하실 환영 안내 ──
+const WELCOME_HIDDEN_KEY = 'gp-basement-welcome-hidden';
+export const basementWelcomeHidden = () => localStorage.getItem(WELCOME_HIDDEN_KEY) === '1';
+
 export function openBasementWelcome() {
   return modal('bwelcome', (close) => {
     $('bwelcome-ok').onclick = close;
+    // 다시 보지 않기: 이 브라우저에서는 지하실 환영 안내를 더 띄우지 않는다
+    $('bwelcome-hide').onclick = () => {
+      localStorage.setItem(WELCOME_HIDDEN_KEY, '1');
+      close();
+    };
     $('bwelcome-text').textContent = '…';
     loadBasementWelcome()
       .then((t) => ($('bwelcome-text').textContent = t || '지하실에 오신 것을 환영합니다!'))

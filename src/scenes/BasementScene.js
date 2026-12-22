@@ -4,7 +4,7 @@
 import AreaScene from './AreaScene.js';
 import * as hud from '../ui/hud.js';
 import { basementOpen, saveItems } from '../event/event.js';
-import { openBasementWelcome, openWardrobe } from '../event/eventUi.js';
+import { openBasementWelcome, openWardrobe, basementWelcomeHidden } from '../event/eventUi.js';
 
 const $ = (id) => document.getElementById(id);
 let welcomed = false; // 환영 안내는 접속할 때 한 번
@@ -39,7 +39,7 @@ export default class BasementScene extends AreaScene {
     this.cameras.main.fadeIn(700, 0, 0, 0);
     this.startNet('basement');
     this.session.setArea('basement');
-    if (!welcomed) {
+    if (!welcomed && !basementWelcomeHidden()) {
       welcomed = true;
       this.time.delayedCall(800, () => this.withModal(() => openBasementWelcome()));
     }
