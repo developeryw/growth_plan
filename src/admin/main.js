@@ -134,6 +134,33 @@ async function setupEvent() {
     }
   };
   $('load-event-progress').onclick = loadEventProgress;
+  // 테스트용 파일(.event-local.json)로 칸 채우기 (저장은 [이벤트 내용 저장]을 눌러야 함)
+  $('event-file').onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const d = JSON.parse(await file.text());
+      for (const n of ROOMS) {
+        if (d.questions?.[n] != null) $(`event-q${n}`).value = d.questions[n];
+        if (d.answers?.[n] != null) $(`event-a${n}`).value = d.answers[n];
+      }
+      if (d.paper) {
+        $('event-line1').value = d.paper.line1 || '';
+        $('event-line2').value = d.paper.line2 || '';
+      }
+      if (d.treeNote != null) $('event-tree').value = d.treeNote;
+      if (d.shelf) {
+        $('event-shelf-books').value = d.shelf.books || '';
+        $('event-shelf-answer').value = d.shelf.answer || '';
+      }
+      if (d.basementWelcome != null) $('event-welcome').value = d.basementWelcome;
+      $('event-file-info').textContent = '채웠어요! 아래 내용을 확인하고 [이벤트 내용 저장]을 눌러 주세요.';
+    } catch (err) {
+      console.error(err);
+      $('event-file-info').textContent = '파일을 읽지 못했어요. .event-local.json 파일이 맞는지 확인해 주세요.';
+    }
+  };
 }
 
 async function loadEventProgress() {
