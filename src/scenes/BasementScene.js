@@ -3,8 +3,8 @@
 // 나가는 길은 위쪽 [로비로 가기] 버튼뿐 → 로비 입구에 선다 (책장으로 나가면 비밀이 드러나니까)
 import AreaScene from './AreaScene.js';
 import * as hud from '../ui/hud.js';
-import { basementOpen } from '../event/event.js';
-import { openBasementWelcome } from '../event/eventUi.js';
+import { basementOpen, saveItems } from '../event/event.js';
+import { openBasementWelcome, openWardrobe } from '../event/eventUi.js';
 
 const $ = (id) => document.getElementById(id);
 let welcomed = false; // 환영 안내는 접속할 때 한 번
@@ -52,9 +52,26 @@ export default class BasementScene extends AreaScene {
   nearInteraction() {
     const { x, y } = this.player.feet;
     if (Math.abs(x - this.wardrobe.x) < 22 && y - this.wardrobe.y < 18) {
-      return { hint: 'E: 옷장 열기', action: () => hud.toast('꾸미기 아이템은 곧 준비돼요!') };
+      return { hint: 'E: 옷장 열기', action: () => this.openWardrobe() };
     }
     return null;
+  }
+
+  // 옷장: 누를 때마다 내 모습을 바로 바꾸고 저장 → 다른 사람에게도 보인다
+  openWardrobe() {
+    return this.withModal(() =>
+      openWardrobe(this.profile.items, this.profile.gender, (items) => {
+        this.profile = { ...this.profile, items };
+        this.registry.set('profile', this.profile);
+        this.player.setItems(items);
+        saveItems(items)
+          .then(() => this.net?.send({ profileV: Date.now() }))
+          .catch((err) => {
+            console.error(err);
+            hud.toast('아이템을 저장하지 못했어요.');
+          });
+      }),
+    );
   }
 
   async backToLobby() {

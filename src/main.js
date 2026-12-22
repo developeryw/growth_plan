@@ -29,7 +29,7 @@ async function boot() {
     }
     if (conn) {
       recordVisit(conn.db, conn.uid, profile); // 기다리지 않는다
-      profile = { name: profile.name, gender: profile.gender, color: profile.color };
+      profile = { name: profile.name, gender: profile.gender, color: profile.color, items: profile.items ?? null };
       session = new Session(conn.db, conn.uid);
       session.start();
       // 크리스마스 이벤트 (기간 중에만): 내 진행 상황 → 찢어진 종이 버튼

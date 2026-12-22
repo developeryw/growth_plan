@@ -22,6 +22,12 @@
         "lastAt": {
           ".validate": "newData.val() === now || newData.val() === data.val()"
         },
+        "items": {
+          ".validate": "root.child('event/progress/' + $uid + '/basement').exists() && now < 1798729200000",
+          "$slot": {
+            ".validate": "$slot.matches(/^(head|face|back|set)$/) && newData.isString() && newData.val().length <= 20"
+          }
+        },
         "$other": {
           ".validate": false
         }

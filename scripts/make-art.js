@@ -964,6 +964,305 @@ function buildCharacters() {
   }
 }
 
+// ───────────── 크리스마스 이벤트 꾸미기 아이템 ─────────────
+// 아이템 한 칸 = 24×32 (캐릭터 16×24보다 좌우 4px, 위로 8px 넓다 → 머리 장식·날개가 밖으로 나올 수 있게)
+// 발밑을 맞춰 그리므로 캐릭터 좌표 (x, y)는 아이템 그림의 (x + 4, y + 8)
+// 시트 구성은 캐릭터와 같다: 행 = 방향 [down, left, right, up], 열 = 자세 [idle, walk1, walk2, sit]
+const IW = 24, IH = 32, OX = 4, OY = 8;
+const CHAR_DIRS = ['down', 'left', 'right', 'up'];
+const CHAR_POSES = ['idle', 'walk1', 'walk2', 'sit'];
+
+// 캐릭터 좌표로 그리는 붓
+function brush(im) {
+  return {
+    rect: (x, y, w, h, c) => im.rect(x + OX, y + OY, w, h, c),
+    px: (x, y, c) => im.px(x + OX, y + OY, c),
+    ellipse: (cx, cy, rx, ry, c) => im.ellipse(cx + OX, cy + OY, rx, ry, c),
+    // 글자 지도 (x, y = 왼쪽 위). '.'은 투명
+    map: (rows, x0, y0, pal) => rows.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && im.px(x0 + i + OX, y0 + j + OY, pal[ch]))),
+  };
+}
+
+// 캐릭터(남·여 모두)가 차지하는 칸: 몸 뒤에 있는 아이템은 이 칸을 지워서 몸에 가려진 것처럼 만든다
+function bodyMask(dir, pose) {
+  const filled = new Set();
+  for (const gender of ['male', 'female']) {
+    const b = new Img(16, 24);
+    const o = new Img(16, 24);
+    drawBase(b, gender, dir, pose);
+    drawOutfit(o, dir, pose);
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 16; x++) if (b.alpha(x, y) || o.alpha(x, y)) filled.add(`${x + OX},${y + OY}`);
+  }
+  return (x, y) => filled.has(`${x},${y}`);
+}
+
+function eraseBehind(im, mask) {
+  for (let y = 0; y < IH; y++) for (let x = 0; x < IW; x++) if (mask(x, y)) im.d.fill(0, (y * IW + x) * 4, (y * IW + x) * 4 + 4);
+}
+
+// 아이템 외곽선: 캐릭터 몸 위에는 긋지 않는다 (머리카락·얼굴을 덮지 않게)
+function itemOutline(im, mask) {
+  const marks = [];
+  for (let y = 0; y < IH; y++)
+    for (let x = 0; x < IW; x++)
+      if (!im.alpha(x, y) && !mask(x, y) && (im.alpha(x - 1, y) || im.alpha(x + 1, y) || im.alpha(x, y - 1) || im.alpha(x, y + 1))) marks.push([x, y]);
+  for (const [x, y] of marks) im.px(x, y, LINE);
+}
+
+const WING = ['......ww', '....wwww', '..wwwwww', '.wwwwwww', 'wwwwwwww', 'wsswwwww', '.wwsswww', '..wwwsww', '...wwwww', '....wsww', '......ww'];
+const mirrorRows = (rows) => rows.map((r) => [...r].reverse().join(''));
+const HEART = ['.rr.rr.', 'rrrrrrr', 'rrRrrrr', '.rrrrr.', '..rrr..', '...r...'];
+
+function headband(b, dir, color) {
+  if (dir === 'left') {
+    b.rect(4, 2, 7, 1, color);
+    b.px(11, 3, color);
+  } else {
+    b.px(3, 3, color);
+    b.rect(4, 2, 8, 1, color);
+    b.px(12, 3, color);
+  }
+}
+
+// 아이템마다: draw(붓, 방향, 자세) + behind(몸 뒤에 있는 방향이면 몸에 가려지게)
+// 오른쪽은 왼쪽 그림을 좌우로 뒤집어 만든다
+const ITEMS = {
+  sunglasses: {
+    draw(b, dir) {
+      const K = '#16161c', H = '#7a7a90';
+      if (dir === 'down') {
+        b.rect(4, 6, 8, 1, K);
+        b.rect(5, 6, 2, 2, K);
+        b.rect(9, 6, 2, 2, K);
+        b.px(5, 6, H);
+        b.px(9, 6, H);
+      } else if (dir === 'left') {
+        b.rect(3, 6, 3, 2, K);
+        b.px(3, 6, H);
+        b.rect(6, 6, 4, 1, K);
+      } else {
+        b.px(3, 6, K);
+        b.px(12, 6, K);
+      }
+    },
+  },
+  'band-sunflower': {
+    draw(b, dir) {
+      headband(b, dir, '#3f8a3a');
+      const x = dir === 'left' ? 8 : dir === 'up' ? 4 : 11;
+      b.ellipse(x + 0.5, -0.5, 3, 3, '#f7d04a');
+      for (const [dx, dy] of [[0, -3], [3, 0], [0, 3], [-3, 0]]) b.px(x + dx, -1 + dy, '#e8b020');
+      b.ellipse(x + 0.5, -0.5, 1.4, 1.4, '#7a4a1a');
+    },
+  },
+  'band-pinwheel': {
+    draw(b, dir) {
+      headband(b, dir, '#4f9be8');
+      const x = dir === 'left' ? 9 : dir === 'up' ? 4 : 11;
+      b.rect(x, -3, 1, 5, '#9aa0a8'); // 막대
+      // 날개 4장이 가운데 핀을 돌아가며 붙은 바람개비
+      b.map(['rr..y', '.r.yy', '..w..', 'bb.l.', 'b..ll'], x - 2, -8, { r: '#e04848', y: '#f7d04a', b: '#4f9be8', l: '#6fcf6a', w: '#ffffff' });
+    },
+  },
+  'band-heart': {
+    draw(b, dir) {
+      headband(b, dir, '#ff8ab0');
+      b.map(HEART, dir === 'left' ? 4 : 5, -5, { r: '#ff5c7a', R: '#ffc0cc' });
+    },
+  },
+  tangerine: {
+    draw(b, dir) {
+      const x = dir === 'left' ? 7.5 : 8;
+      b.ellipse(x, -1, 4.2, 3.2, '#f08a3a');
+      b.ellipse(x - 1.5, -2, 1.2, 0.8, '#ffb870');
+      b.rect(Math.floor(x) - 3, 1, 7, 1, '#c86a20');
+      b.px(Math.floor(x), -5, '#5c3b23');
+      b.rect(Math.floor(x) + 1, -5, 2, 1, '#2f8a4a');
+      b.px(Math.floor(x) + 2, -6, '#2f8a4a');
+    },
+  },
+  wings: {
+    behind: ['down', 'left'],
+    draw(b, dir) {
+      const pal = { w: '#ffffff', s: '#c8d8ec' };
+      if (dir === 'left') b.map(mirrorRows(WING), 10, 8, pal);
+      else {
+        b.map(WING, -3, 9, pal);
+        b.map(mirrorRows(WING), 11, 9, pal);
+        if (dir === 'up') b.rect(5, 12, 6, 2, '#ffffff');
+      }
+    },
+  },
+  backpack: {
+    behind: ['down', 'left'],
+    draw(b, dir) {
+      const M = '#c0504d', D = '#8a3030', P = '#d87060';
+      if (dir === 'left') b.rect(9, 11, 5, 7, M);
+      else {
+        b.rect(4, 11, 8, 7, M);
+        b.rect(4, 11, 8, 2, D);
+        b.rect(5, 14, 6, 3, P);
+        b.px(7, 13, '#d4ad3a');
+        b.px(8, 13, '#d4ad3a');
+      }
+    },
+    // 몸 앞에 보이는 어깨끈 (몸 뒤로 지운 다음에 그린다)
+    front(b, dir) {
+      const S = '#5c3b23';
+      if (dir === 'down') {
+        b.rect(5, 11, 1, 5, S);
+        b.rect(10, 11, 1, 5, S);
+      } else if (dir === 'left') b.rect(8, 11, 1, 5, S);
+    },
+  },
+  'santa-hat': {
+    draw(b, dir) {
+      const R = '#c43a3a', W = '#f3f3f3';
+      b.rect(5, 0, 7, 1, R);
+      b.rect(6, -1, 6, 1, R);
+      b.rect(7, -2, 5, 1, R);
+      b.rect(9, -3, 4, 1, R);
+      b.rect(11, -4, 3, 1, R);
+      b.rect(13, -3, 1, 2, R);
+      b.ellipse(14.5, -0.5, 1.8, 1.8, W);
+      b.rect(3, 1, 10, 2, W);
+      b.px(4, 1, '#ffffff');
+    },
+  },
+  'santa-beard': {
+    draw(b, dir) {
+      const W = '#f3f3f3', S = '#d0d0d8';
+      if (dir === 'down') {
+        b.rect(3, 5, 1, 4, W);
+        b.rect(12, 5, 1, 4, W);
+        b.rect(4, 8, 8, 3, W);
+        b.rect(5, 11, 6, 1, W);
+        b.rect(6, 12, 4, 1, S);
+        b.rect(6, 8, 4, 1, S); // 콧수염 그늘
+        b.rect(7, 9, 2, 1, '#c47a5a'); // 입
+      } else if (dir === 'left') {
+        b.rect(8, 5, 1, 4, W);
+        b.rect(2, 8, 6, 2, W);
+        b.rect(3, 10, 5, 1, W);
+        b.rect(4, 11, 3, 1, S);
+      }
+    },
+  },
+  'santa-bag': {
+    behind: ['down', 'left'],
+    draw(b, dir) {
+      const B = '#c9a86a', D = '#9a7a40';
+      if (dir === 'up') {
+        b.ellipse(9, 13, 5, 5.5, B);
+        b.ellipse(10.5, 14.5, 2.5, 3, D);
+        b.rect(7, 7, 3, 2, '#c43a3a');
+      } else if (dir === 'left') b.ellipse(13, 12, 4, 5, B);
+      else {
+        b.ellipse(12.5, 9.5, 4, 4.5, B);
+        b.rect(11, 5, 3, 2, '#c43a3a');
+      }
+    },
+  },
+  'rudolph-antlers': {
+    draw(b, dir) {
+      const A = '#8a5a32', H = '#b07a48';
+      const antler = (x, flip) => {
+        b.rect(x, -4, 1, 6, A);
+        b.rect(flip ? x + 1 : x - 2, -3, 2, 1, A);
+        b.px(flip ? x + 2 : x - 2, -4, H);
+        b.rect(flip ? x - 1 : x + 1, -6, 1, 2, A);
+        b.px(x, -5, H);
+      };
+      if (dir === 'left') {
+        antler(6, false);
+        antler(10, true);
+      } else {
+        antler(4, false);
+        antler(11, true);
+      }
+    },
+  },
+  'rudolph-nose': {
+    draw(b, dir) {
+      if (dir === 'down') {
+        b.rect(7, 7, 2, 2, '#e02020');
+        b.px(7, 7, '#ff9090');
+      } else if (dir === 'left') {
+        b.rect(2, 7, 2, 2, '#e02020');
+        b.px(2, 7, '#ff9090');
+      }
+    },
+  },
+};
+
+function buildItems() {
+  fs.mkdirSync(OUT('sprites/items'), { recursive: true });
+  for (const [name, item] of Object.entries(ITEMS)) {
+    const sheet = new Img(4 * IW, 4 * IH);
+    CHAR_DIRS.forEach((dir, row) =>
+      CHAR_POSES.forEach((pose, col) => {
+        const d = dir === 'right' ? 'left' : dir;
+        let im = new Img(IW, IH);
+        const b = brush(im);
+        const mask = bodyMask(d, pose);
+        item.draw(b, d, pose);
+        if (item.behind?.includes(d)) eraseBehind(im, mask);
+        item.front?.(b, d, pose);
+        itemOutline(im, mask);
+        if (dir === 'right') im = mirror(im);
+        sheet.blit(im, col * IW, row * IH);
+      }),
+    );
+    savePNG(sheet, OUT(`sprites/items/item-${name}.png`));
+  }
+  // 산타·루돌프 옷: 점프수트와 같은 모양, 색은 고정 (setTint 안 함)
+  const SUITS = {
+    santa: { main: '#c8383a', shade: '#a02a2c', line: '#7a1a1c', extra: suitSanta },
+    rudolph: { main: '#8a5a32', shade: '#6e4522', line: '#4a2e16', extra: suitRudolph },
+  };
+  for (const [name, pal] of Object.entries(SUITS))
+    for (const gender of ['male', 'female']) {
+      const sheet = new Img(4 * 16, 4 * 24);
+      CHAR_DIRS.forEach((dir, row) =>
+        CHAR_POSES.forEach((pose, col) => {
+          const d = dir === 'right' ? 'left' : dir;
+          let o = new Img(16, 24);
+          drawOutfit(o, d, pose);
+          if (gender === 'female') drawHairpin(o, d);
+          recolor(o, { [OM]: pal.main, [OS]: pal.shade, [OL]: pal.line });
+          pal.extra(o, d, pose);
+          if (dir === 'right') o = mirror(o);
+          sheet.blit(o, col * 16, row * 24);
+        }),
+      );
+      savePNG(sheet, OUT(`sprites/items/suit-${name}-${gender}.png`));
+    }
+  console.log('저장: public/assets/sprites/items/ (크리스마스 이벤트 아이템)');
+}
+
+function recolor(im, map) {
+  const want = Object.fromEntries(Object.entries(map).map(([from, to]) => [hex(from).slice(0, 3).join(','), hex(to)]));
+  for (let i = 0; i < im.d.length; i += 4) {
+    if (!im.d[i + 3]) continue;
+    const to = want[`${im.d[i]},${im.d[i + 1]},${im.d[i + 2]}`];
+    if (to) im.d.set([to[0], to[1], to[2], 255], i);
+  }
+}
+// 산타 옷: 검은 허리띠 + 금 버클, 흰 털 단
+function suitSanta(o, dir) {
+  o.rect(5, 15, 6, 1, '#222228');
+  if (dir === 'down') {
+    o.px(7, 15, '#d4ad3a');
+    o.px(8, 15, '#d4ad3a');
+    o.rect(7, 11, 2, 4, '#f3f3f3');
+  }
+  o.rect(5, 17, 6, 1, '#f3f3f3');
+}
+// 루돌프 옷: 밝은 배
+function suitRudolph(o, dir) {
+  if (dir === 'down') o.rect(6, 12, 4, 5, '#c9a070');
+}
+
 // ───────────── 로비 맵 (Tiled JSON) ─────────────
 function buildMap(tilesetImg) {
   const W = 28, H = 20;
@@ -1657,6 +1956,7 @@ function buildIcons() {
 const tilesetImg = buildTileset();
 buildIcons();
 buildCharacters();
+buildItems();
 const force = process.argv.includes('--force-map');
 for (const [name, build] of [['lobby', buildMap], ['room', buildRoomMap], ['showcase', buildShowcaseMap], ['basement', buildBasementMap]]) {
   if (!fs.existsSync(OUT(`maps/${name}.json`)) || force) build(tilesetImg);

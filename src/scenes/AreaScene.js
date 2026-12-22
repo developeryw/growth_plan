@@ -476,10 +476,11 @@ export default class AreaScene extends Phaser.Scene {
   // [아바타 변경] → 설정창 → 저장하면 내 모습을 바꾸고 다른 사람에게 알린다
   async editAvatar() {
     this.setTyping(true);
-    const profile = await openAvatarDialog(this.profile, { title: '아바타 변경', submitText: '저장', cancellable: true });
+    let profile = await openAvatarDialog(this.profile, { title: '아바타 변경', submitText: '저장', cancellable: true });
     this.setTyping(false);
     if (!profile || !this.sys.isActive()) return;
     // 저장하기 전에 먼저 바꿔 둔다 (내가 저장한 것을 '관리자가 바꿨다'로 착각하지 않도록)
+    profile = { ...profile, items: this.profile.items ?? null }; // 입은 아이템은 그대로
     this.profile = profile;
     this.registry.set('profile', profile);
     if (this.session) await saveProfile(this.session.db, this.session.uid, profile);
@@ -495,8 +496,11 @@ export default class AreaScene extends Phaser.Scene {
   // DB의 내 프로필이 바뀌었을 때 (관리자가 닉네임을 바꾼 경우 등)
   applyServerProfile(p) {
     const cur = this.profile;
-    if (p.name === cur.name && p.gender === cur.gender && p.color === cur.color) return;
-    this.profile = { name: p.name, gender: p.gender, color: p.color };
+    const items = p.items ?? null;
+    const key = (o) => JSON.stringify(Object.entries(o || {}).sort()); // 순서와 상관없이 비교
+    const same = (a, b) => key(a) === key(b);
+    if (p.name === cur.name && p.gender === cur.gender && p.color === cur.color && same(items, cur.items)) return;
+    this.profile = { name: p.name, gender: p.gender, color: p.color, items };
     this.registry.set('profile', this.profile);
     this.player.setLook(this.profile);
     this.updateStatus();

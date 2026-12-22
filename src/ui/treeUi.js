@@ -67,10 +67,7 @@ function secretCard(text) {
   card.className = 'postit secret';
   const p = document.createElement('p');
   p.textContent = text;
-  const from = document.createElement('div');
-  from.className = 'from';
-  from.textContent = '— 트리 가지 사이에 숨겨진 쪽지';
-  card.append(p, from);
+  card.append(p);
   return card;
 }
 

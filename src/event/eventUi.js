@@ -12,6 +12,8 @@ import {
   loadBasementWelcome,
   ROOMS,
 } from './event.js';
+import { ITEMS, SLOT_NAMES, toggleItem } from './items.js';
+import { assetUrl } from '../assetUrl.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -283,4 +285,81 @@ export function openBasementWelcome() {
     setTimeout(() => $('bwelcome-ok').focus(), 0);
     return () => {};
   });
+}
+
+// ── 아이템 옷장 (지하실): 누르면 바로 입고 벗는다. onChange(items)로 알린다 ──
+export function openWardrobe(current, gender, onChange) {
+  let items = current || null;
+  return modal('wardrobe', (close) => {
+    $('wardrobe-close').onclick = close;
+    const render = () => {
+      const groups = ['head', 'face', 'back', 'set'];
+      $('wardrobe-list').replaceChildren(
+        ...groups.flatMap((slot) => {
+          const title = document.createElement('div');
+          title.className = 'wardrobe-slot';
+          title.textContent = SLOT_NAMES[slot] + (slot === 'head' ? ' (하나만)' : '');
+          const grid = document.createElement('div');
+          grid.className = 'wardrobe-grid';
+          grid.append(
+            ...ITEMS.filter((it) => it.slot === slot).map((it) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'witem' + (items?.[slot] === it.id ? ' on' : '');
+              b.append(itemPreview(it, gender));
+              const label = document.createElement('span');
+              label.textContent = it.name;
+              b.append(label);
+              b.onclick = () => change(toggleItem(items, it.id));
+              return b;
+            }),
+          );
+          return [title, grid];
+        }),
+      );
+    };
+    const change = (next) => {
+      items = next;
+      render();
+      onChange(items);
+    };
+    $('wardrobe-clear').onclick = () => change(null);
+    render();
+    return () => {};
+  });
+}
+
+// 옷장 그림: 내 아바타(성별)가 그 아이템을 입은 모습. 등 아이템은 뒷모습으로 보여 준다
+const imgCache = {};
+function loadImg(file) {
+  imgCache[file] ??= new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.src = assetUrl(`assets/sprites/${file}.png`);
+  });
+  return imgCache[file];
+}
+function itemPreview(it, gender) {
+  const S = 2; // 2배 크기
+  const row = it.slot === 'back' ? 3 : 0;
+  const c = document.createElement('canvas');
+  c.className = 'pic';
+  c.width = 24 * S;
+  c.height = 32 * S;
+  const outfit = it.parts.suit ? `items/suit-${it.parts.suit}-${gender}` : `outfit-${gender}`;
+  // 아래 → 위 순서: 몸, 옷, 아이템 (아이템 그림 칸은 몸보다 좌우 4px, 위 8px 크다)
+  const layers = [
+    [`body-${gender}`, 16, 24, 4, 8],
+    [outfit, 16, 24, 4, 8],
+    ...['back', 'setFace', 'face', 'head'].filter((k) => it.parts[k]).map((k) => [`items/${it.parts[k]}`, 24, 32, 0, 0]),
+  ];
+  Promise.all(layers.map((l) => loadImg(l[0]))).then((imgs) => {
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    imgs.forEach((im, i) => {
+      const [, w, h, ox, oy] = layers[i];
+      ctx.drawImage(im, 0, row * h, w, h, ox * S, oy * S, w * S, h * S);
+    });
+  });
+  return c;
 }

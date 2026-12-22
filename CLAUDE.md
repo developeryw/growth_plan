@@ -122,7 +122,8 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 - 진행 상황: `event/progress/{uid}` `{ rooms: {1..4: 정답}, combined }` (본인만 읽기, 관리자는 참여 현황·처음부터).
 - 2단계(완료): 종이를 합친 사람에게만 트리 창 맨 앞에 금색 숨겨진 쪽지(`event/secrets/treeNote`), 로비 왼쪽 위 책장(`secret-shelf`) 앞 R → 가운데 책 4권(`event/secrets/shelf` 숫자)을 끌어 순서 바꾸기 → 순서가 `event/answers/shelf`와 같으면 `progress.basement` 저장 → 검은 화면 길게 → `BasementScene`.
 - 지하실: 돌벽·촛불·전구 줄, 환영 안내(`event/secrets/basement/welcome`, 접속당 한 번), 위쪽 [로비로 가기]만으로 나감 → 로비 입구. 한 번 연 사람은 책장 R → "내려가시겠습니까?". `basement/players·chat`은 지하실을 연 사람만, 이벤트 끝나면 닫힘. 옷장(E)은 3단계 아이템 자리.
-- 남은 단계: 3) 꾸미기 아이템(지하실 옷장에서 고르고 어디서나 보임, 머리 자리 1개, 산타·루돌프 세트는 옷 대신), 4) 실제 사이트에 열기.
+- 3단계(완료): 지하실 옷장(E) → 꾸미기 아이템(`src/event/items.js`, 그림은 `npm run art` → `sprites/items/`). 자리: 머리(해바라기·바람개비·하트 머리띠, 귤 — 하나만), 얼굴(선글라스), 등(날개, 백팩), 세트(산타: 모자+수염+가방+옷 / 루돌프: 뿔+빨간 코+옷, 점프수트 대신). 세트가 쓰는 자리의 아이템을 고르면 세트가 벗겨진다. 누르면 바로 입고 `users/{uid}/items` `{head, face, back, set}`에 저장 → 어디서나 모두에게 보임. 저장은 지하실을 연 사람만·이벤트 기간만(보안 규칙), 이벤트가 끝나면 화면에서도 안 보인다.
+- 남은 단계: 4) 실제 사이트에 열기.
 
 ### 관리자·건의
 - `admins/{uid}: true`는 Firebase 콘솔에서 수동 지정. 관리자 화면 주소는 `사이트주소/admin/` (관리자가 아니면 그 브라우저의 uid와 지정 방법을 보여 준다).
@@ -135,7 +136,7 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 config/entryCode            읽기·쓰기 불가 (콘솔에서만 수정)
 admins/{uid}
 members/{uid}               사용자가 입력한 입장 코드
-users/{uid}                 { name, gender, color, firstAt, lastAt } — 전체 읽기는 관리자만
+users/{uid}                 { name, gender, color, firstAt, lastAt, items? } — 전체 읽기는 관리자만 (items = 이벤트 꾸미기 아이템)
 presence/{uid}              { area: "lobby" | "showcase" | "room1"..., tabId, at }
 lobby/roomMembers/{n}/{uid} true — 로비 문 위 인원 표시용 거울 데이터 (창 닫으면 자동 삭제)
 lobby/roomLocks/{n}         true/false — 로비 문 위 잠금 표시용

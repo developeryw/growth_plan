@@ -102,3 +102,8 @@ export const basementOpen = () => isEventOn() && Boolean(progress.basement);
 export async function loadBasementWelcome() {
   return (await get(ref(session.db, 'event/secrets/basement/welcome'))).val();
 }
+
+// ── 3단계: 꾸미기 아이템 저장 (users/{uid}/items, 지하실을 연 사람만) ──
+export function saveItems(items) {
+  return set(ref(session.db, `users/${session.uid}/items`), items || null);
+}

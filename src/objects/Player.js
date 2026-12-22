@@ -5,6 +5,7 @@
 //   tag    = 머리 위 이름·말풍선·리액션 (HTML이라 글자가 선명하다)
 import { REACTION_BY_TYPE, REACTION_MS } from '../data/reactions.js';
 import { icon } from '../ui/icons.js';
+import { resolveItems, LAYERS } from '../event/items.js';
 
 export const DIRS = ['down', 'left', 'right', 'up'];
 export const SPEED = 80; // 초당 픽셀
@@ -42,7 +43,7 @@ export function createPlayerAnims(scene) {
 }
 
 export default class Player {
-  constructor(scene, x, y, { name = '', gender = 'male', color = 0xff8a3d, dir = 'down', isMe = false } = {}) {
+  constructor(scene, x, y, { name = '', gender = 'male', color = 0xff8a3d, dir = 'down', isMe = false, items = null } = {}) {
     this.scene = scene;
     this.bodyKey = `body-${gender}`;
     this.dir = dir;
@@ -59,6 +60,9 @@ export default class Player {
     this.base = scene.add.sprite(x, y, this.bodyKey).setOrigin(0.5, 1);
     // 옷 그림은 남/여가 다르다 (여자는 머리핀도 옷 색으로 칠해짐)
     this.outfit = scene.add.sprite(x, y, `outfit-${gender}`).setOrigin(0.5, 1).setTint(color);
+    this.gender = gender;
+    this.itemSprites = {}; // 크리스마스 이벤트 꾸미기 아이템: 층 이름 → 그림
+    this.setItems(items);
     this.showIdle();
 
     this.tag = document.createElement('div');
@@ -73,13 +77,39 @@ export default class Player {
   }
 
   // 성별·옷 색·이름을 바꾼다 (아바타 변경)
-  setLook({ name, gender, color }) {
+  setLook({ name, gender, color, items = null }) {
     this.bodyKey = `body-${gender}`;
+    this.gender = gender;
     this.base.setTexture(this.bodyKey);
     this.outfit.setTexture(`outfit-${gender}`).setTint(color);
+    this.setItems(items);
     this.tag.querySelector('.name').textContent = name;
     if (this.isSitting) this.base.setFrame(this.frameOf(SIT_COL));
     else this.showIdle();
+  }
+
+  // 꾸미기 아이템 입히기 (items = { head, face, back, set } 또는 null)
+  setItems(items) {
+    const want = resolveItems(items);
+    // 산타·루돌프 옷은 점프수트 대신 입는다
+    const suitKey = want.suit ? `suit-${want.suit}-${this.gender}` : null;
+    this.setLayer('suit', suitKey, 16);
+    this.outfit.setVisible(!suitKey);
+    for (const layer of LAYERS) this.setLayer(layer, want[layer] || null, 24);
+  }
+
+  setLayer(layer, key, size) {
+    const cur = this.itemSprites[layer];
+    if (!key) {
+      cur?.destroy();
+      delete this.itemSprites[layer];
+      return;
+    }
+    if (cur && cur.texture.key === key) return;
+    cur?.destroy();
+    if (!this.scene.textures.exists(key)) return;
+    this.itemSprites[layer] = this.scene.add.sprite(this.anchor.x, this.anchor.y, key).setOrigin(0.5, 1);
+    this.itemSprites[layer].frameSize = size;
   }
 
   get feet() {
@@ -224,6 +254,13 @@ export default class Player {
     const depth = 10 + y / 1000;
     this.base.setDepth(depth);
     this.outfit.setDepth(depth + 0.0001);
+    // 아이템: 몸과 같은 칸(방향·자세)을 그린다
+    const frame = this.base.frame.name;
+    ['suit', ...LAYERS].forEach((layer, i) => {
+      const s = this.itemSprites[layer];
+      if (!s) return;
+      s.setPosition(drawX, footY).setFrame(frame).setDepth(depth + 0.0002 + i * 0.00001);
+    });
 
     // 화면 좌표로 바꿔서 이름표를 머리 위에 둔다
     const cam = this.scene.cameras.main;
@@ -240,6 +277,7 @@ export default class Player {
     this.anchor.destroy();
     this.base.destroy();
     this.outfit.destroy();
+    for (const s of Object.values(this.itemSprites)) s.destroy();
     this.tag.remove();
   }
 }
