@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "art": "node scripts/make-art.js",
     "emulators": "npx --yes firebase-tools@15 emulators:start --project demo-growth",
-    "bots": "node scripts/bots.js"
+    "bots": "node scripts/bots.js",
+    "event-test": "node scripts/event-test.js"
   },
   "dependencies": {
     "firebase": "^13.4.0",

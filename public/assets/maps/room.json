@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 7,
- "nextobjectid": 12,
+ "nextobjectid": 14,
  "layers": [
   {
    "id": 1,
@@ -1080,6 +1080,28 @@
     },
     {
      "id": 4,
+     "name": "bookshelf-1",
+     "type": "bookshelf",
+     "x": 96,
+     "y": 16,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "name": "bookshelf-2",
+     "type": "bookshelf",
+     "x": 144,
+     "y": 16,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 6,
      "name": "cola",
      "type": "prop",
      "x": 104,
@@ -1098,7 +1120,7 @@
      ]
     },
     {
-     "id": 5,
+     "id": 7,
      "name": "popcorn",
      "type": "prop",
      "x": 152,
@@ -1117,7 +1139,7 @@
      ]
     },
     {
-     "id": 6,
+     "id": 8,
      "name": "seat-1",
      "type": "seat",
      "x": 112,
@@ -1140,7 +1162,7 @@
      ]
     },
     {
-     "id": 7,
+     "id": 9,
      "name": "seat-2",
      "type": "seat",
      "x": 128,
@@ -1163,7 +1185,7 @@
      ]
     },
     {
-     "id": 8,
+     "id": 10,
      "name": "seat-3",
      "type": "seat",
      "x": 80,
@@ -1186,7 +1208,7 @@
      ]
     },
     {
-     "id": 9,
+     "id": 11,
      "name": "seat-4",
      "type": "seat",
      "x": 160,
@@ -1209,7 +1231,7 @@
      ]
     },
     {
-     "id": 10,
+     "id": 12,
      "name": "seat-5",
      "type": "seat",
      "x": 112,
@@ -1232,7 +1254,7 @@
      ]
     },
     {
-     "id": 11,
+     "id": 13,
      "name": "seat-6",
      "type": "seat",
      "x": 128,

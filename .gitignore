@@ -5,3 +5,6 @@ dist/
 .env.*
 *-debug.log
 .firebase/
+
+# 크리스마스 이벤트 정답·비밀 문구 (내 컴퓨터 테스트용, 저장소에 올리지 않음)
+.event-local.json

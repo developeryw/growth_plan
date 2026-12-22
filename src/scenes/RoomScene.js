@@ -6,6 +6,8 @@ import { GROUP_GAMES, GAME_BY_ID, openGameTab } from '../ui/gameMenu.js';
 import * as roomUi from '../ui/roomUi.js';
 import * as hud from '../ui/hud.js';
 import { ask, closeAsk } from '../ui/ask.js';
+import { eventReady } from '../event/event.js';
+import { openBook } from '../event/eventUi.js';
 
 const KIOSK_DISTANCE = 48; // 키오스크(테이블 가운데)에서 이 거리 안이면 E로 메뉴판
 const EXIT_DEPTH = 6; // 출구 안쪽으로 이만큼(px) 걸어 들어가면 나가기
@@ -40,6 +42,8 @@ export default class RoomScene extends AreaScene {
 
   create() {
     this.buildMap('room-map');
+    // 책장 (크리스마스 이벤트: 앞에서 R로 책 읽기). 기준점 = 책장 아래쪽 가운데
+    this.bookshelves = this.objects.filter((o) => o.type === 'bookshelf').map((o) => ({ x: o.x + o.width / 2, y: o.y + o.height }));
     this.hasSeatMenu = false;
     this.exiting = false;
     this.disbandPending = false;
@@ -250,6 +254,14 @@ export default class RoomScene extends AreaScene {
     const { x, y } = this.player.feet;
     if (Phaser.Math.Distance.Between(x, y, this.kiosk.x, this.kiosk.y) > KIOSK_DISTANCE) return null;
     return { hint: 'E: 메뉴판 보기', action: () => this.openKiosk() };
+  }
+
+  // 크리스마스 이벤트: 책장 앞에서 R → 이 방의 책 (문제·답)
+  nearRead() {
+    if (!eventReady()) return null;
+    const { x, y } = this.player.feet;
+    const near = this.bookshelves.some((b) => Math.abs(x - b.x) < 14 && y - b.y < 22);
+    return near ? { hint: 'R: 책 읽기', action: () => this.withModal(() => openBook(this.roomNo)) } : null;
   }
 
   openKiosk() {

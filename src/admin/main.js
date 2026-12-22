@@ -6,6 +6,7 @@ import { ROOM_COUNT, ROOM_MAX } from '../net/RoomNet.js';
 import { GAME_BY_ID } from '../ui/gameMenu.js';
 import { icon } from '../ui/icons.js';
 import { loadNews } from '../net/news.js';
+import { normalizeAnswer, ROOMS } from '../event/event.js';
 import '../ui/pixel.css';
 import '../ui/icons.css';
 
@@ -56,6 +57,12 @@ async function main() {
     $('not-admin').hidden = false;
     $('my-uid').textContent = uid;
     $('copy-uid').onclick = () => navigator.clipboard?.writeText(uid).then(() => ($('copy-uid').textContent = '복사됨!'));
+    // 내 컴퓨터의 에뮬레이터로 테스트할 때만: 버튼 하나로 관리자 지정 (실제 Firebase에는 통하지 않는다)
+    if (new URLSearchParams(location.search).has('emu') && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+      $('emu-admin-box').hidden = false;
+      $('emu-make-admin').onclick = () =>
+        fetch(`http://127.0.0.1:9000/admins/${uid}.json?ns=demo-growth-default-rtdb`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: 'true' }).then(() => location.reload());
+    }
     return;
   }
   $('status').textContent = '관리자로 접속했어요.';
@@ -65,12 +72,82 @@ async function main() {
   watchFeedback();
   watchNotices();
   setupNews();
+  setupEvent();
   $('load-tree').onclick = loadTree;
   $('clear-tree').onclick = clearTree;
   watchUsers();
   $('load-posts').onclick = loadPosts;
   $('clear-lobby-chat').onclick = () => clearChat('lobby/chat', '로비');
   $('clear-showcase-chat').onclick = () => clearChat('showcase/chat', '게임 전시관');
+}
+
+// ── 크리스마스 이벤트 (문제·정답·비밀 문구) ──
+async function setupEvent() {
+  const [qs, ans, paper] = await Promise.all(
+    ['event/questions', 'event/answers', 'event/secrets/paper'].map((p) =>
+      get(ref(db, p))
+        .then((s) => s.val() || {})
+        .catch(() => ({})),
+    ),
+  );
+  $('event-rooms').replaceChildren(
+    ...ROOMS.map((n) =>
+      el('div', { class: 'notice-form' }, [
+        el('b', { text: `방 ${n}의 책` }),
+        el('textarea', { id: `event-q${n}`, rows: 3, maxLength: 500, placeholder: '문제', value: qs[n] || '' }),
+        el('input', { id: `event-a${n}`, maxLength: 40, placeholder: '정답', value: ans[n] || '' }),
+      ]),
+    ),
+  );
+  $('event-line1').value = paper.line1 || '';
+  $('event-line2').value = paper.line2 || '';
+  $('event-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const changes = {};
+    for (const n of ROOMS) {
+      const a = normalizeAnswer($(`event-a${n}`).value);
+      changes[`questions/${n}`] = $(`event-q${n}`).value.trim().slice(0, 500);
+      if (a) changes[`answers/${n}`] = a;
+      $(`event-a${n}`).value = a;
+    }
+    changes['secrets/paper'] = { line1: $('event-line1').value.trim(), line2: $('event-line2').value.trim() };
+    try {
+      await update(ref(db, 'event'), changes);
+      $('event-info').textContent = '저장했어요.';
+    } catch (err) {
+      console.error(err);
+      $('event-info').textContent = `저장하지 못했어요. 보안 규칙을 확인해 주세요. (${err.code || err.message})`;
+    }
+  };
+  $('load-event-progress').onclick = loadEventProgress;
+}
+
+async function loadEventProgress() {
+  const all = (await get(ref(db, 'event/progress'))).val() || {};
+  const list = Object.entries(all);
+  const solved = (p) => ROOMS.filter((n) => p.rooms?.[n]);
+  $('event-progress-info').textContent = `${list.length}명 참여 · 종이 합친 사람 ${list.filter(([, p]) => p.combined).length}명`;
+  $('event-progress').replaceChildren(
+    ...list.map(([u, p]) =>
+      el('tr', {}, [
+        el('td', { text: users[u]?.name || u.slice(0, 8) }),
+        el('td', { text: `${solved(p).length}/4 (방 ${solved(p).join('·') || '-'})` }),
+        el('td', { text: p.combined ? '합침' : '' }),
+        el('td', {}, [
+          el('button', {
+            type: 'button',
+            class: 'danger',
+            text: '처음부터',
+            onclick: async () => {
+              if (!confirm(`${users[u]?.name || u}님의 이벤트 진행을 처음부터 다시 하게 할까요?`)) return;
+              await remove(ref(db, `event/progress/${u}`));
+              loadEventProgress();
+            },
+          }),
+        ]),
+      ]),
+    ),
+  );
 }
 
 // ── 새 소식 팝업 ──

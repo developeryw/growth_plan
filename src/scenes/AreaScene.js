@@ -9,6 +9,7 @@ import { openAvatarDialog } from '../ui/avatarDialog.js';
 import { GAME_BY_ID } from '../ui/gameMenu.js';
 import { REACTIONS, AFK_MS } from '../data/reactions.js';
 import * as hud from '../ui/hud.js';
+import { openPaper } from '../event/eventUi.js';
 import { setIconText } from '../ui/icons.js';
 import { buildWalkGrid, findPath, nearestWalkable } from './pathfind.js';
 
@@ -77,6 +78,11 @@ export default class AreaScene extends Phaser.Scene {
     // 이동은 방향키만 (+ 마우스 클릭)
     this.cursors = this.input.keyboard.createCursorKeys();
     this.input.keyboard.on('keydown-E', () => this.interact());
+    // R: 책 읽기 (크리스마스 이벤트 책장)
+    this.input.keyboard.on('keydown-R', () => {
+      if (this.leaving || this.player.isSitting || !this.nearReadThing) return;
+      this.nearReadThing.action();
+    });
     this.input.keyboard.on('keydown', (e) => {
       this.lastInputAt = Date.now();
       if (this.player.reaction === 'sleep' && e.key !== '9') this.setReaction(null);
@@ -101,6 +107,7 @@ export default class AreaScene extends Phaser.Scene {
       onAvatar: () => this.editAvatar(),
       onSend: (text) => this.sendChat(text),
       onTyping: (typing) => this.setTyping(typing),
+      onPaper: () => this.openEventPaper(),
     });
     hud.clearChatLog();
     hud.showMenuButton(false);
@@ -173,6 +180,30 @@ export default class AreaScene extends Phaser.Scene {
   nearInteraction() {
     return null;
   }
+  // R로 읽을 수 있는 것(이벤트 책장): { hint, action } 또는 null
+  nearRead() {
+    return null;
+  }
+
+  // 찢어진 종이 창 (화면 위쪽 버튼)
+  async openEventPaper() {
+    if (this.leaving || this.typing) return;
+    this.stopWalk();
+    this.player.move(0, 0);
+    this.setTyping(true);
+    await openPaper();
+    if (this.sys.isActive()) this.setTyping(false);
+  }
+
+  // 창을 띄우는 동안 멈춰 있게 하는 공통 처리
+  async withModal(open) {
+    if (this.leaving) return;
+    this.stopWalk();
+    this.player.move(0, 0);
+    this.setTyping(true);
+    await open();
+    if (this.sys.isActive()) this.setTyping(false);
+  }
   areaUpdate() {}
 
   // ── 매 프레임 ──
@@ -209,12 +240,14 @@ export default class AreaScene extends Phaser.Scene {
       this.player.move(vx, vy);
       this.nearSeat = this.findNearSeat();
       this.nearThing = this.nearSeat ? null : this.nearInteraction();
+      this.nearReadThing = this.nearSeat ? null : this.nearRead();
       if (this.nearSeat) {
         this.seatMarker.setPosition(this.nearSeat.cx, this.nearSeat.cy).setVisible(true);
         hud.setHint(`E: ${SEAT_NAMES[this.nearSeat.kind] || '좌석'}에 앉기 | ${MOVE_HINT}`);
       } else {
         this.seatMarker.setVisible(false);
-        hud.setHint(this.nearThing ? `${this.nearThing.hint} | ${MOVE_HINT}` : MOVE_HINT);
+        const hints = [this.nearThing?.hint, this.nearReadThing?.hint, MOVE_HINT].filter(Boolean);
+        hud.setHint(hints.join(' | '));
       }
     }
     this.syncMe(time);

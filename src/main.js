@@ -8,6 +8,7 @@ import Session from './net/Session.js';
 import { getProfile, saveProfile, recordVisit } from './data/profile.js';
 import { openAvatarDialog } from './ui/avatarDialog.js';
 import * as hud from './ui/hud.js';
+import { startEvent, onProgress, pieceCount } from './event/event.js';
 import './ui/pixel.css';
 import './ui/icons.css';
 
@@ -30,6 +31,9 @@ async function boot() {
       profile = { name: profile.name, gender: profile.gender, color: profile.color };
       session = new Session(conn.db, conn.uid);
       session.start();
+      // 크리스마스 이벤트 (기간 중에만): 내 진행 상황 → 찢어진 종이 버튼
+      startEvent(session);
+      onProgress((p) => hud.setPaperButton(pieceCount(p), Boolean(p.combined)));
     }
   } catch (err) {
     console.error(err);

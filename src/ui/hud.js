@@ -4,7 +4,7 @@ import { REACTIONS } from '../data/reactions.js';
 import { iconHtml } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
-const MODALS = ['notice', 'avatar', 'games', 'kiosk', 'game-modal', 'delegate', 'board', 'feedback', 'news', 'ask', 'showcase-card', 'announce', 'tree'];
+const MODALS = ['notice', 'avatar', 'games', 'kiosk', 'game-modal', 'delegate', 'board', 'feedback', 'news', 'ask', 'showcase-card', 'announce', 'tree', 'book', 'paper'];
 
 let handlers = {}; // { onMenu, onAvatar, onSend, onTyping }
 export function bind(h) {
@@ -22,6 +22,7 @@ const click = (id, name) => {
 export function init() {
   click('menu-btn', 'onMenu');
   click('avatar-btn', 'onAvatar');
+  click('paper-btn', 'onPaper');
   renderReactionHelp();
 
   const input = $('chat-input');
@@ -74,6 +75,21 @@ export function setHint(text) {
 // 로비 좌석에 앉아 있을 때만 [게임 고르기] 버튼을 보여 준다 (일어나기는 E 키)
 export function showMenuButton(show) {
   $('menu-btn').hidden = !show;
+}
+
+// 크리스마스 이벤트: 찢어진 종이 버튼. count=0이면 숨김
+export function setPaperButton(count, combined) {
+  const b = $('paper-btn');
+  b.hidden = !count;
+  b.classList.toggle('ready', count >= 4 && !combined);
+  b.replaceChildren(iconEl('paper'), combined ? ' 비밀 쪽지' : count >= 4 ? ' 종이 합치기!' : ` 찢어진 종이 ${count}/4`);
+}
+
+function iconEl(name) {
+  const i = document.createElement('i');
+  i.className = `ico ico-${name}`;
+  i.setAttribute('aria-hidden', 'true');
+  return i;
 }
 
 export function setStatus(text) {

@@ -69,7 +69,7 @@
       #menu-btn { pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 1px solid #d4ad3a; border-radius: 6px;
         background: transparent; color: #d4ad3a; font: bold 12px Galmuri11, sans-serif; }
       #menu-btn[hidden], #notice[hidden], #games[hidden],
-      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #news[hidden], #announce[hidden], #tree[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
+      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #news[hidden], #announce[hidden], #tree[hidden], #book[hidden], #paper[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
       #room-bar button[hidden] { display: none; }
 
       /* 알림 토스트 */
@@ -103,6 +103,66 @@
       .modal .actions button, #delegate-list button {
         cursor: pointer; padding: 7px 16px; border: 0; border-radius: 6px; background: #4a3322; color: #f3e3c3; font: bold 12px Galmuri11, sans-serif;
       }
+      /* ── 크리스마스 이벤트 ── */
+      #paper-btn {
+        position: fixed; top: 52px; left: 16px; z-index: 5;
+        cursor: pointer; padding: 3px 10px; border: 1px solid #e8c048; border-radius: 6px;
+        background: #3a2a12; color: #f7e08a; font: 12px Galmuri11, sans-serif;
+      }
+      #paper-btn[hidden] { display: none; }
+      #paper-btn.ready { animation: paper-glow 1s ease-in-out infinite alternate; }
+      @keyframes paper-glow { from { box-shadow: 0 0 0 rgba(247,224,138,0); } to { box-shadow: 0 0 10px rgba(247,224,138,.9); } }
+      .book-open { display: flex; width: min(720px, 94vw); min-height: 320px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); }
+      .book-page {
+        flex: 1; padding: 26px 26px 20px; background: #f3e6c4; color: #2a1a0e; font: 13px/1.8 Galmuri11, sans-serif;
+        border: 6px solid #6e2f1e; display: flex; flex-direction: column;
+      }
+      .book-page.left { border-right: 0; border-radius: 10px 0 0 10px; box-shadow: inset -14px 0 18px -12px rgba(0,0,0,.45); }
+      .book-page.right { border-left: 0; border-radius: 0 10px 10px 0; box-shadow: inset 14px 0 18px -12px rgba(0,0,0,.45); }
+      .book-room { font: 15px Galmuri14, sans-serif; color: #8a3a22; margin-bottom: 10px; }
+      .book-page p, .book-page div, .book-page label { color: #2a1a0e; }
+      #book-question { margin: 0; white-space: pre-wrap; word-break: break-word; flex: 1; }
+      #book-form { flex: 1; display: flex; flex-direction: column; }
+      #book-answer-box { display: flex; flex-direction: column; gap: 8px; }
+      #book-answer-box[hidden], #book-solved[hidden] { display: none; }
+      #book-input { padding: 8px 10px; border: 0; border-bottom: 2px solid #8a6a3a; background: transparent; font: 15px Galmuri11, sans-serif; color: #2a1a0e; outline: none; }
+      #book-msg { min-height: 1.6em; color: #b03a3a; }
+      #book-send, #book-close { align-self: flex-end; cursor: pointer; padding: 6px 14px; border: 0; border-radius: 6px; font: bold 12px Galmuri11, sans-serif; }
+      #book-send { background: #6e2f1e; color: #f3e6c4; }
+      #book-close { margin-top: auto; background: transparent; color: #6e2f1e; border: 1px solid #6e2f1e; }
+      #book-solved { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      #book-solved b { font: 16px Galmuri14, sans-serif; color: #2f7a3a; }
+      #book-solved.pop { animation: book-pop .5s ease-out; }
+      @keyframes book-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+      .book-piece { position: relative; width: 150px; height: 100px; }
+      .torn {
+        position: absolute; inset: 0; transition: transform .8s ease-in-out, opacity .3s;
+        background:
+          repeating-linear-gradient(transparent 0 15px, rgba(138,106,58,.25) 15px 16px),
+          radial-gradient(circle at 30% 20%, #fbf3dc, #e9d6a8);
+      }
+      .torn::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 22px, rgba(90,60,30,.18) 22px 24px, transparent 24px 40px); }
+      .book-piece .torn { transform: scale(2) translate(var(--px, 0), var(--py, 0)); }
+      .book-piece .piece-1 { --px: 25%; --py: 25%; } .book-piece .piece-2 { --px: -25%; --py: 25%; }
+      .book-piece .piece-3 { --px: 25%; --py: -25%; } .book-piece .piece-4 { --px: -25%; --py: -25%; }
+      .paper-stage { position: relative; width: 320px; height: 210px; margin: 18px auto 12px; }
+      #paper-board { position: absolute; inset: 0; }
+      #paper-board .piece-1 { transform: translate(-16px, -12px) rotate(-4deg); }
+      #paper-board .piece-2 { transform: translate(16px, -10px) rotate(3deg); }
+      #paper-board .piece-3 { transform: translate(-14px, 12px) rotate(3deg); }
+      #paper-board .piece-4 { transform: translate(15px, 13px) rotate(-3deg); }
+      #paper-board.joined .torn { transform: none; }
+      #paper-board .torn.missing { opacity: .13; }
+      #paper-text {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        padding: 18px; text-align: center; color: #3a2210; animation: paper-ink 1.2s ease-out;
+      }
+      #paper-text[hidden] { display: none; }
+      #paper-line1 { font: 17px/1.6 Galmuri14, sans-serif; }
+      #paper-line2 { font: 13px/1.6 Galmuri11, sans-serif; color: #7a4a22; }
+      @keyframes paper-ink { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
+      #paper-desc { margin: 4px 0 0; color: #c9b48f; font: 12px Galmuri11, sans-serif; }
+
       #tree .panel { width: min(640px, 92vw); }
       #tree-count { font-size: 12px; color: #c9b48f; margin-left: 4px; }
       #tree-list {
@@ -345,6 +405,7 @@
       <span id="status"></span>
       <button id="avatar-btn" hidden>아바타 변경</button>
     </div>
+    <button id="paper-btn" hidden></button>
     <div id="reactions" class="panel"></div>
     <div id="chat" class="panel">
       <div id="chat-log"></div>
@@ -407,6 +468,48 @@
         <div id="showcase-list"></div>
         <p id="showcase-note"></p>
         <div class="actions"><button type="button" id="showcase-close">닫기</button></div>
+      </div>
+    </div>
+    <div id="book" class="modal" tabindex="-1" hidden>
+      <div class="book-open">
+        <div class="book-page left">
+          <div class="book-room" id="book-room"></div>
+          <p id="book-question"></p>
+        </div>
+        <div class="book-page right">
+          <form id="book-form">
+            <div id="book-answer-box">
+              <label for="book-input">답</label>
+              <input id="book-input" maxlength="40" autocomplete="off" placeholder="여기에 답을 적어요" />
+              <div id="book-msg"></div>
+              <button type="submit" id="book-send">확인</button>
+            </div>
+            <div id="book-solved" hidden>
+              <b>정답이에요!</b>
+              <div>책 사이에서 찢어진 종이 조각이 나왔어요.</div>
+              <div class="book-piece" id="book-piece"></div>
+              <div id="book-solved-count"></div>
+            </div>
+          </form>
+          <button type="button" id="book-close">책 덮기</button>
+        </div>
+      </div>
+    </div>
+    <div id="paper" class="modal" tabindex="-1" hidden>
+      <div class="panel">
+        <h2><i class="ico ico-paper" aria-hidden="true"></i> 찢어진 종이</h2>
+        <p id="paper-desc"></p>
+        <div class="paper-stage">
+          <div id="paper-board"></div>
+          <div id="paper-text" hidden>
+            <div id="paper-line1"></div>
+            <div id="paper-line2"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="paper-close">닫기</button>
+          <button type="button" id="paper-join" class="primary">종이 합치기</button>
+        </div>
       </div>
     </div>
     <div id="tree" class="modal" tabindex="-1" hidden>

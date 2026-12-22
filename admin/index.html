@@ -67,6 +67,7 @@
           <li>맨 위(루트) 옆 <b>＋</b>를 눌러 이름 <code>admins</code>를 추가하고, 그 아래에 이름 = 위의 uid, 값 = <code>true</code> 를 추가해요.</li>
           <li>이 페이지를 새로고침하면 관리자 화면이 보여요.</li>
         </ol>
+        <p id="emu-admin-box" hidden><button type="button" id="emu-make-admin" class="primary">(내 컴퓨터 테스트용) 이 브라우저를 관리자로 만들기</button></p>
         <p class="empty">uid는 브라우저마다 달라요. 관리자로 쓸 브라우저에서 이 페이지를 열어 확인하세요. (시크릿 창은 닫으면 uid가 바뀌어요)</p>
       </section>
 
@@ -83,6 +84,23 @@
         <section>
           <h2><i class="ico ico-door" aria-hidden="true"></i> 단체 게임방</h2>
           <div class="rooms" id="rooms"></div>
+        </section>
+
+        <section>
+          <h2><i class="ico ico-paper" aria-hidden="true"></i> 크리스마스 이벤트 <span class="sub">12월 31일 23:59까지 · 여기 적은 내용은 사이트 코드에 없어서 일반 사용자가 미리 볼 수 없어요</span></h2>
+          <form id="event-form" class="notice-form">
+            <div id="event-rooms"></div>
+            <b>찢어진 종이 4장을 합치면 나오는 글</b>
+            <input id="event-line1" maxlength="100" placeholder="첫째 줄" />
+            <input id="event-line2" maxlength="100" placeholder="둘째 줄" />
+            <p><button type="submit" class="primary">이벤트 내용 저장</button> <span class="empty" id="event-info"></span></p>
+            <span class="empty">· 정답은 띄어쓰기·대소문자·문장부호를 무시하고 비교해요. 저장하면 그렇게 다듬어진 모양으로 보여요.<br />· 정답은 관리자만 볼 수 있어요.</span>
+          </form>
+          <p><button type="button" id="load-event-progress">참여 현황 불러오기</button> <span class="empty" id="event-progress-info"></span></p>
+          <table>
+            <thead><tr><th>이름</th><th>찢어진 종이</th><th>종이 합치기</th><th></th></tr></thead>
+            <tbody id="event-progress"></tbody>
+          </table>
         </section>
 
         <section>

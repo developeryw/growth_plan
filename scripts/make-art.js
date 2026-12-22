@@ -1043,6 +1043,8 @@ function buildRoomMap(tilesetImg) {
     tiledObject(id++, 'spawn', 'spawn', 8 * T, 9 * T + 12, 0, 0),
     tiledObject(id++, 'exit', 'exit', 7 * T, (H - 1) * T, 2 * T, T),
     tiledObject(id++, 'kiosk', 'kiosk', 7 * T, 6 * T, T, T),
+    // 벽의 책장 2개 (크리스마스 이벤트: 앞에서 R로 책 읽기)
+    ...[6, 9].map((x, i) => tiledObject(id++, `bookshelf-${i + 1}`, 'bookshelf', x * T, T, T, T)),
     // 게임이 시작되면 테이블에 놓이는 콜라·팝콘 (frame = 타일셋에서 몇 번째 칸인지)
     tiledObject(id++, 'cola', 'prop', 6 * T + 8, 6 * T + 8, 0, 0, { frame: GID.cola - 1 }),
     tiledObject(id++, 'popcorn', 'prop', 9 * T + 8, 6 * T + 8, 0, 0, { frame: GID.popcorn - 1 }),
@@ -1349,6 +1351,16 @@ const ICONS = {
   },
   mailbox: () => mailbox(),
   notice: () => noticeStand(),
+  // 찢어진 종이 (크리스마스 이벤트)
+  paper: () => {
+    const im = new Img(T, T);
+    const edge = [3, 4, 3, 5, 4, 3, 4, 5, 3, 4, 3, 4]; // 오른쪽 찢긴 가장자리
+    for (let y = 2; y < 14; y++) im.rect(2, y, 6 + edge[y - 2], 1, '#f3e6c4');
+    for (let y = 2; y < 14; y++) im.px(2 + 6 + edge[y - 2] - 1, y, '#c9b48f');
+    outline(im);
+    for (const y of [5, 8, 11]) im.rect(4, y, 6, 1, '#8a6a3a');
+    return im;
+  },
   tree: () => {
     const im = new Img(T, T);
     drawTreeTiers(im, [[2, 6, 1, 3], [5, 10, 2, 5], [9, 13, 3, 6]], 8);

@@ -297,6 +297,57 @@
       "$other": {
         ".validate": false
       }
+    },
+    "event": {
+      "questions": {
+        ".read": "auth != null",
+        "$n": {
+          ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+          ".validate": "$n.matches(/^[1-4]$/) && newData.isString() && newData.val().length <= 500"
+        }
+      },
+      "answers": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$n": {
+          ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+          ".validate": "$n.matches(/^[1-4]$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        }
+      },
+      "secrets": {
+        "paper": {
+          ".read": "auth != null && (root.child('event/progress/' + auth.uid + '/combined').val() === true || root.child('admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+          "line1": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "line2": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "progress": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+          "rooms": {
+            "$n": {
+              ".write": "auth != null && auth.uid === $uid && now < 1798729200000 && !data.exists()",
+              ".validate": "newData.isString() && newData.val() === root.child('event/answers/' + $n).val()"
+            }
+          },
+          "combined": {
+            ".write": "auth != null && auth.uid === $uid && now < 1798729200000",
+            ".validate": "newData.val() === true && root.child('event/progress/' + $uid + '/rooms/1').exists() && root.child('event/progress/' + $uid + '/rooms/2').exists() && root.child('event/progress/' + $uid + '/rooms/3').exists() && root.child('event/progress/' + $uid + '/rooms/4').exists()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
