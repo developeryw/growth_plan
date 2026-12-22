@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 6,
- "nextobjectid": 23,
+ "nextobjectid": 24,
  "layers": [
   {
    "id": 1,
@@ -1212,8 +1212,8 @@
     4,
     5,
     4,
-    67,
-    68,
+    79,
+    80,
     4,
     5,
     6,
@@ -2612,6 +2612,17 @@
     },
     {
      "id": 15,
+     "name": "secret-shelf",
+     "type": "secret-shelf",
+     "x": 32,
+     "y": 16,
+     "width": 32,
+     "height": 16,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 16,
      "name": "tree",
      "type": "tree",
      "x": 208,
@@ -2622,7 +2633,7 @@
      "visible": true
     },
     {
-     "id": 16,
+     "id": 17,
      "name": "notices",
      "type": "notices",
      "x": 160,
@@ -2633,7 +2644,7 @@
      "visible": true
     },
     {
-     "id": 17,
+     "id": 18,
      "name": "board",
      "type": "board",
      "x": 192,
@@ -2644,7 +2655,7 @@
      "visible": true
     },
     {
-     "id": 18,
+     "id": 19,
      "name": "room-door-1",
      "type": "door",
      "x": 0,
@@ -2667,7 +2678,7 @@
      ]
     },
     {
-     "id": 19,
+     "id": 20,
      "name": "room-door-2",
      "type": "door",
      "x": 0,
@@ -2690,7 +2701,7 @@
      ]
     },
     {
-     "id": 20,
+     "id": 21,
      "name": "room-door-3",
      "type": "door",
      "x": 432,
@@ -2713,7 +2724,7 @@
      ]
     },
     {
-     "id": 21,
+     "id": 22,
      "name": "room-door-4",
      "type": "door",
      "x": 432,
@@ -2736,7 +2747,7 @@
      ]
     },
     {
-     "id": 22,
+     "id": 23,
      "name": "showcase-door",
      "type": "showcase-door",
      "x": 320,
@@ -2766,11 +2777,11 @@
    "name": "lobby",
    "image": "../tilesets/lobby.png",
    "imagewidth": 128,
-   "imageheight": 144,
+   "imageheight": 160,
    "tilewidth": 16,
    "tileheight": 16,
    "columns": 8,
-   "tilecount": 72,
+   "tilecount": 80,
    "margin": 0,
    "spacing": 0,
    "tiles": [
@@ -3236,6 +3247,106 @@
     },
     {
      "id": 65,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 68,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 69,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 70,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 71,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 72,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 73,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 74,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 75,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 76,
+     "properties": [
+      {
+       "name": "collides",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 77,
      "properties": [
       {
        "name": "collides",

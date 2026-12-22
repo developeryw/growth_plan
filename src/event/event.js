@@ -73,3 +73,32 @@ export async function combinePaper() {
 export async function loadPaperText() {
   return (await get(ref(session.db, 'event/secrets/paper'))).val(); // { line1, line2 }
 }
+
+// ── 2단계: 트리 비밀 쪽지, 로비 비밀 책장, 지하실 ──
+// 종이를 합친 사람만 읽을 수 있는 트리 쪽지
+export async function loadTreeNote() {
+  return (await get(ref(session.db, 'event/secrets/treeNote'))).val();
+}
+
+// 비밀 책장 가운데 책 4권에 적힌 숫자 (예: "6251")
+export async function loadShelfBooks() {
+  return (await get(ref(session.db, 'event/secrets/shelf'))).val();
+}
+
+// 책을 놓은 순서(예: "2165")가 비밀번호와 같으면 보안 규칙이 저장을 허락한다 → 지하실 열림
+export async function tryShelfOrder(order) {
+  try {
+    await set(ref(session.db, `event/progress/${session.uid}/basement`), order);
+    return true;
+  } catch (err) {
+    if (String(err.code || err.message).toLowerCase().includes('permission')) return false;
+    throw err;
+  }
+}
+
+export const basementOpen = () => isEventOn() && Boolean(progress.basement);
+
+// 지하실을 연 사람만 읽을 수 있는 환영 문구
+export async function loadBasementWelcome() {
+  return (await get(ref(session.db, 'event/secrets/basement/welcome'))).val();
+}

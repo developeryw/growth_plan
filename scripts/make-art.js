@@ -469,6 +469,108 @@ function mailbox() {
   return im;
 }
 
+// ───────────── 지하실 (크리스마스 이벤트) ─────────────
+function stoneFloor(seed) {
+  const im = new Img(T, T);
+  im.rect(0, 0, T, T, '#4a4550');
+  // 돌 바닥: 엇갈린 큰 돌판
+  const off = seed % 2 ? 8 : 0;
+  im.rect(0, 7, T, 1, '#34303a');
+  im.rect(0, 15, T, 1, '#34303a');
+  im.rect((4 + off) % T, 0, 1, 7, '#34303a');
+  im.rect((12 + off) % T, 8, 1, 7, '#34303a');
+  for (const [x, y] of [[2, 3], [10, 2], [6, 11], [14, 12], [9, 5]]) im.px((x + seed * 3) % T, y, '#5a5560');
+  im.px((7 + seed) % T, 9, '#3c3842');
+  return im;
+}
+function stoneWallFace() {
+  const im = new Img(T, T);
+  im.rect(0, 0, T, T, '#3a3540');
+  for (const [y, o] of [[0, 0], [4, 5], [8, 2], [12, 7]]) {
+    im.rect(0, y + 3, T, 1, '#26222b');
+    for (let x = o; x < T; x += 8) im.rect(x, y, 1, 3, '#26222b');
+    im.px((o + 3) % T, y + 1, '#4a4550');
+  }
+  im.rect(0, 13, T, 3, '#2a2630');
+  return im;
+}
+function stoneWallTop() {
+  const im = new Img(T, T);
+  im.rect(0, 0, T, T, '#25212a');
+  im.rect(0, 0, T, 1, '#332e38');
+  im.rect(0, 15, T, 1, '#18151c');
+  return im;
+}
+function candleWall() {
+  const im = stoneWallFace();
+  for (let y = 0; y < T; y++)
+    for (let x = 0; x < T; x++) {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 5);
+      if (d < 7) im.px(x, y, d < 3.5 ? '#ffb85c55' : '#ffb85c26');
+    }
+  im.rect(6, 10, 4, 1, '#8a8a92'); // 받침
+  im.rect(7, 11, 2, 1, '#8a8a92');
+  im.rect(7, 6, 2, 4, '#f3e6c4'); // 초
+  im.px(7, 4, '#ffd34d');
+  im.px(8, 4, '#ff9a2e');
+  im.px(7, 5, '#fff2b3');
+  return im;
+}
+function lightsWall(seed) {
+  const im = stoneWallFace();
+  // 크리스마스 전구 줄
+  const sag = (x) => 3 + Math.round(2 * Math.sin(((x + seed * 8) / T) * Math.PI));
+  for (let x = 0; x < T; x++) im.px(x, sag(x), '#1f3a24');
+  const colors = ['#ff5c5c', '#ffd34d', '#5cc8ff', '#7cff8a'];
+  for (const [i, x] of [2, 6, 10, 14].entries()) {
+    im.px(x, sag(x) + 1, colors[(i + seed) % 4]);
+    im.px(x, sag(x) + 2, colors[(i + seed) % 4]);
+  }
+  return im;
+}
+// 책장으로 들어온 비밀 통로 (지하실 쪽: 열린 책장 뒤 계단)
+function passage() {
+  const im = new Img(T, T);
+  im.rect(0, 0, T, T, '#3f2817');
+  im.rect(2, 1, 12, 15, '#120e14');
+  for (let i = 0; i < 4; i++) im.rect(3 + i, 12 - i * 3, 10 - i * 2, 1, '#2a2430'); // 위로 올라가는 계단
+  im.rect(0, 0, 2, T, '#5c3b23');
+  im.rect(14, 0, 2, T, '#5c3b23');
+  return im;
+}
+function barrel() {
+  const im = new Img(T, T);
+  im.ellipse(8, 15, 6, 1.5, SHADOW);
+  im.rect(3, 2, 10, 13, '#6e4522');
+  im.rect(2, 4, 12, 9, '#6e4522');
+  im.rect(4, 2, 2, 13, '#8b5a2b');
+  for (const y of [4, 11]) im.rect(2, y, 12, 1, '#555a66');
+  im.ellipse(8, 2.5, 5, 1.5, '#8b5a2b');
+  return im;
+}
+function crate() {
+  const im = new Img(T, T);
+  im.ellipse(8, 15, 7, 1.5, SHADOW);
+  im.rect(1, 3, 14, 12, '#8b6a3a');
+  im.rect(2, 4, 12, 10, '#a8854a');
+  for (let i = 0; i < 10; i++) im.px(3 + i, 4 + i, '#8b6a3a');
+  im.rect(1, 3, 14, 1, '#6e5230');
+  return im;
+}
+// 아이템 옷장 (2칸)
+function wardrobe(right) {
+  const im = new Img(T, T);
+  im.rect(right ? 0 : 1, 0, right ? 15 : 15, 16, '#4a2a18');
+  im.rect(right ? 0 : 2, 1, 14, 14, '#7a4a28');
+  im.rect(right ? 0 : 2, 1, 14, 1, '#9a6a3a');
+  im.rect(right ? 0 : 15, 1, 1, 14, '#4a2a18'); // 문 사이 틈
+  im.rect(right ? 2 : 12, 7, 1, 3, '#d4ad3a'); // 손잡이
+  // 위쪽 장식 (산타 모자·리본)
+  if (!right) im.rect(4, 3, 6, 2, '#c43a3a');
+  else im.rect(5, 3, 5, 2, '#2f8a4a');
+  return im;
+}
+
 // 크리스마스 트리 (로비 가운데, 16×32를 위·아래 두 칸으로 나눠 쓴다)
 // 층마다 [맨 위 y, 맨 아래 y, 위쪽 반폭, 아래쪽 반폭]
 function drawTreeTiers(im, tiers, cx) {
@@ -640,6 +742,18 @@ const TILES = [
   ['treeTop', () => xmasTree(0), true],
   ['treeBottom', () => xmasTree(1), true],
   ...ARCADE_COLORS.map((_, i) => [`arcade${i + 1}`, () => arcade(i), true]),
+  ['stoneA', () => stoneFloor(0)],
+  ['stoneB', () => stoneFloor(1)],
+  ['stoneWallTop', stoneWallTop, true],
+  ['stoneWallFace', stoneWallFace, true],
+  ['candleWall', candleWall, true],
+  ['lightsWallA', () => lightsWall(0), true],
+  ['lightsWallB', () => lightsWall(1), true],
+  ['passage', passage, true],
+  ['barrel', barrel, true],
+  ['crate', crate, true],
+  ['wardrobeL', () => wardrobe(false), true],
+  ['wardrobeR', () => wardrobe(true), true],
   ['galleryDoorL', () => galleryDoor(false)],
   ['galleryDoorR', () => galleryDoor(true)],
 ];
@@ -944,6 +1058,8 @@ function buildMap(tilesetImg) {
     })),
     // 건의함 우체통
     { id: objId++, name: 'mailbox', type: 'mailbox', x: 17 * T, y: 17 * T, width: T, height: T, rotation: 0, visible: true },
+    // 왼쪽 위 책장 2칸 (크리스마스 이벤트: 비밀 책장)
+    tiledObject(objId++, 'secret-shelf', 'secret-shelf', 2 * T, T, 2 * T, T),
     // 크리스마스 트리 (위·아래 두 칸)
     { id: objId++, name: 'tree', type: 'tree', x: 13 * T, y: 9 * T, width: T, height: 2 * T, rotation: 0, visible: true },
     // 공지판 (관리자가 올린 공지)
@@ -1108,6 +1224,48 @@ function buildShowcaseMap(tilesetImg) {
     ...machines.map(([mx, my, team], i) => tiledObject(id++, `machine-${i + 1}`, 'machine', mx * T, my * T, T, T, { team })),
   ];
   writeMap('showcase', W, H, [
+    ['floor', floorL],
+    ['rug', rugL],
+    ['walls', wallsL],
+    ['furniture', furnL],
+  ], objects, tilesetImg);
+}
+
+// 지하실 (크리스마스 이벤트): 돌벽·촛불·전구 줄, 위쪽 벽 가운데에 책장 비밀 통로(나가는 길 아님)
+function buildBasementMap(tilesetImg) {
+  const W = 18, H = 12;
+  const grid = () => new Array(W * H).fill(0);
+  const floorL = grid(), rugL = grid(), wallsL = grid(), furnL = grid();
+  const set = (layer, x, y, name) => (layer[y * W + x] = GID[name]);
+  for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) set(floorL, x, y, (x + y) % 2 ? 'stoneA' : 'stoneB');
+  for (let x = 0; x < W; x++) {
+    set(wallsL, x, 0, 'stoneWallTop');
+    set(wallsL, x, H - 1, 'stoneWallTop');
+    if (x > 0 && x < W - 1) set(wallsL, x, 1, x % 2 ? 'lightsWallA' : 'lightsWallB');
+  }
+  for (let y = 0; y < H; y++) {
+    set(wallsL, 0, y, 'stoneWallTop');
+    set(wallsL, W - 1, y, 'stoneWallTop');
+  }
+  for (const x of [3, 14]) set(wallsL, x, 1, 'candleWall');
+  set(wallsL, 9, 1, 'passage');
+  // 가운데 러그
+  for (let y = 5; y <= 8; y++)
+    for (let x = 6; x <= 11; x++) {
+      const v = y === 5 ? 'T' : y === 8 ? 'B' : '';
+      const h = x === 6 ? 'L' : x === 11 ? 'R' : '';
+      set(rugL, x, y, 'rug' + (v + h || 'C'));
+    }
+  set(furnL, 2, 2, 'wardrobeL');
+  set(furnL, 3, 2, 'wardrobeR');
+  for (const [x, y, t] of [[15, 2, 'barrel'], [16, 2, 'barrel'], [16, 3, 'crate'], [1, 10, 'crate'], [2, 10, 'barrel'], [16, 10, 'barrel'], [15, 10, 'crate']]) set(furnL, x, y, t);
+  for (const [x, y] of [[1, 2], [12, 2]]) set(furnL, x, y, 'plant');
+  let id = 1;
+  const objects = [
+    tiledObject(id++, 'spawn', 'spawn', 9 * T + 8, 2 * T + 12, 0, 0),
+    tiledObject(id++, 'wardrobe', 'wardrobe', 2 * T, 2 * T, 2 * T, T),
+  ];
+  writeMap('basement', W, H, [
     ['floor', floorL],
     ['rug', rugL],
     ['walls', wallsL],
@@ -1500,7 +1658,7 @@ const tilesetImg = buildTileset();
 buildIcons();
 buildCharacters();
 const force = process.argv.includes('--force-map');
-for (const [name, build] of [['lobby', buildMap], ['room', buildRoomMap], ['showcase', buildShowcaseMap]]) {
+for (const [name, build] of [['lobby', buildMap], ['room', buildRoomMap], ['showcase', buildShowcaseMap], ['basement', buildBasementMap]]) {
   if (!fs.existsSync(OUT(`maps/${name}.json`)) || force) build(tilesetImg);
   else console.log(`${name} 맵은 이미 있어서 건너뜀 (덮어쓰려면 --force-map)`);
 }

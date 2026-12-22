@@ -10,6 +10,8 @@ import { ask } from '../ui/ask.js';
 import { showNewsIfNeeded } from '../ui/newsUi.js';
 import { openNotices, closeNotices, lastSeen, latestAt } from '../ui/noticeUi.js';
 import { openTree, closeTree } from '../ui/treeUi.js';
+import { eventReady, getProgress, basementOpen, loadTreeNote } from '../event/event.js';
+import { openShelf } from '../event/eventUi.js';
 
 let toastedNoticeAt = 0; // "새 공지" 알림은 같은 공지로 한 번만 (방에 갔다 와도)
 import { icon } from '../ui/icons.js';
@@ -33,6 +35,7 @@ export default class LobbyScene extends AreaScene {
   init(data) {
     this.fromRoom = data?.fromRoom ?? null;
     this.fromShowcase = Boolean(data?.fromShowcase);
+    this.fromBasement = Boolean(data?.fromBasement);
     this.notice = data?.notice ?? null;
   }
 
@@ -85,6 +88,10 @@ export default class LobbyScene extends AreaScene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.openTree());
     this.cleanups.push(closeTree);
+
+    // 왼쪽 위 책장 (크리스마스 이벤트 비밀 책장: 종이를 합친 사람에게만 R)
+    const ss = this.objectByName('secret-shelf');
+    this.secretShelf = { x: ss.x, y: ss.y, w: ss.width, h: ss.height };
 
     // 공지판 (관리자가 올린 공지): 클릭하거나 근처에서 E
     const nb = this.objectByName('notices');
@@ -194,9 +201,50 @@ export default class LobbyScene extends AreaScene {
     const isAdmin = await get(ref(db, `admins/${uid}`))
       .then((s) => s.val() === true)
       .catch(() => false);
-    await openTree({ db, uid, name: this.profile.name, isAdmin });
+    // 크리스마스 이벤트: 종이를 합친 사람에게만 보이는 숨겨진 쪽지
+    const secretNote =
+      eventReady() && getProgress().combined ? await loadTreeNote().catch(() => null) : null;
+    await openTree({ db, uid, name: this.profile.name, isAdmin, secretNote });
     this.boardOpen = false;
     if (this.sys.isActive()) this.setTyping(false);
+  }
+
+  // 크리스마스 이벤트: 비밀 책장 앞에서 R (종이를 합친 사람에게만 안내가 보인다)
+  nearRead() {
+    if (!eventReady() || !getProgress().combined) return null;
+    const { x, y } = this.player.feet;
+    const s = this.secretShelf;
+    if (x < s.x - 6 || x > s.x + s.w + 6 || y - (s.y + s.h) > 22) return null;
+    return { hint: 'R: 책 읽기', action: () => this.readSecretShelf() };
+  }
+
+  async readSecretShelf() {
+    if (this.leaving || this.entering) return;
+    if (basementOpen()) {
+      // 이미 비밀번호를 푼 사람은 바로 내려갈 수 있다
+      this.stopWalk();
+      this.player.move(0, 0);
+      this.setTyping(true);
+      const yes = await ask('지하실로 내려가시겠습니까?', '내려가기', '아니요');
+      this.setTyping(false);
+      if (yes && this.sys.isActive()) this.goBasement(false);
+      return;
+    }
+    let solved = false;
+    await this.withModal(async () => (solved = await openShelf()));
+    if (solved && this.sys.isActive()) this.goBasement(true);
+  }
+
+  // 지하실로: 처음 열었을 때는 검은 화면을 조금 더 길게
+  async goBasement(slow) {
+    if (this.leaving) return;
+    this.entering = true;
+    this.leaving = true;
+    this.setTyping(true);
+    await this.net?.leave().catch((err) => console.error(err));
+    const cam = this.cameras.main;
+    cam.fadeOut(slow ? 900 : 300, 0, 0, 0);
+    cam.once('camerafadeoutcomplete', () => this.time.delayedCall(slow ? 900 : 150, () => this.scene.start('basement')));
   }
 
   async openNoticeBoard() {

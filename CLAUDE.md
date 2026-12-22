@@ -120,7 +120,9 @@ Firebase 설정값(apiKey 등)은 공개돼도 되는 값이므로 `.env`가 아
 - 정답·비밀 문구는 **코드·저장소에 넣지 않는다**: `event/answers`(관리자만 읽기)와 보안 규칙이 정답을 확인, `event/secrets/*`는 그 단계를 푼 사람만 읽기. 실제 값은 관리자 화면 "크리스마스 이벤트"에서 입력. `.event-local.json`은 gitignore.
 - 1단계(완료): 방 책장 앞 R → 책(왼쪽 문제, 오른쪽 답, 틀리면 3초 대기) → 정답이면 찢어진 종이 1장(방마다) → 화면 왼쪽 위 [찢어진 종이 n/4] → 4장이면 [종이 합치기] → 비밀 문구.
 - 진행 상황: `event/progress/{uid}` `{ rooms: {1..4: 정답}, combined }` (본인만 읽기, 관리자는 참여 현황·처음부터).
-- 남은 단계: 2) 트리 비밀 쪽지 + 로비 책장 책 정렬(비밀번호) + 지하실, 3) 꾸미기 아이템, 4) 실제 사이트에 열기.
+- 2단계(완료): 종이를 합친 사람에게만 트리 창 맨 앞에 금색 숨겨진 쪽지(`event/secrets/treeNote`), 로비 왼쪽 위 책장(`secret-shelf`) 앞 R → 가운데 책 4권(`event/secrets/shelf` 숫자)을 끌어 순서 바꾸기 → 순서가 `event/answers/shelf`와 같으면 `progress.basement` 저장 → 검은 화면 길게 → `BasementScene`.
+- 지하실: 돌벽·촛불·전구 줄, 환영 안내(`event/secrets/basement/welcome`, 접속당 한 번), 위쪽 [로비로 가기]만으로 나감 → 로비 입구. 한 번 연 사람은 책장 R → "내려가시겠습니까?". `basement/players·chat`은 지하실을 연 사람만, 이벤트 끝나면 닫힘. 옷장(E)은 3단계 아이템 자리.
+- 남은 단계: 3) 꾸미기 아이템(지하실 옷장에서 고르고 어디서나 보임, 머리 자리 1개, 산타·루돌프 세트는 옷 대신), 4) 실제 사이트에 열기.
 
 ### 관리자·건의
 - `admins/{uid}: true`는 Firebase 콘솔에서 수동 지정. 관리자 화면 주소는 `사이트주소/admin/` (관리자가 아니면 그 브라우저의 uid와 지정 방법을 보여 준다).
@@ -148,6 +150,8 @@ board/posts/{id}            { image, name, date, createdAt }
 board/postSecrets/{id}      읽기 불가
 board/deleteTickets/{id}/{uid}
 feedback/{id}
+event/questions/{1-4}, event/answers/{1-4|shelf}(관리자만 읽기), event/secrets/{paper,treeNote,shelf,basement}, event/progress/{uid}
+basement/players/{uid}, basement/chat/{id}  지하실을 연 사람만
 news                        { id, title, items, footer, hidden?, at } — 새 소식 팝업, 관리자만 쓰기
 notices/{id}                { title, text, at } — 관리자만 쓰기
 tree/notes/{id}             { uid, name, text(≤50), color(0-4), at } — 본인·관리자만 삭제

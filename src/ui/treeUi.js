@@ -61,15 +61,29 @@ function tilt(id) {
   return ((Math.abs(h) % 7) - 3) * 0.8;
 }
 
-function render(notes, { uid, isAdmin, db }) {
+// 크리스마스 이벤트: 종이를 합친 사람에게만 보이는 숨겨진 쪽지 (다른 사람 화면에는 없다)
+function secretCard(text) {
+  const card = document.createElement('div');
+  card.className = 'postit secret';
+  const p = document.createElement('p');
+  p.textContent = text;
+  const from = document.createElement('div');
+  from.className = 'from';
+  from.textContent = '— 트리 가지 사이에 숨겨진 쪽지';
+  card.append(p, from);
+  return card;
+}
+
+function render(notes, { uid, isAdmin, db, secretNote }) {
   $('tree-count').textContent = notes.length ? `${notes.length}장` : '';
-  if (!notes.length) {
+  if (!notes.length && !secretNote) {
     const p = document.createElement('p');
     p.className = 'tree-empty';
     p.textContent = '아직 붙은 편지가 없어요. 첫 번째 편지를 남겨 보세요!';
     return $('tree-list').replaceChildren(p);
   }
   $('tree-list').replaceChildren(
+    ...(secretNote ? [secretCard(secretNote)] : []),
     ...notes.map(([id, n]) => {
       const card = document.createElement('div');
       card.className = 'postit';
@@ -99,7 +113,7 @@ function render(notes, { uid, isAdmin, db }) {
 }
 
 // 트리 창을 열고, 닫히면 끝나는 Promise
-export function openTree({ db, uid, name, isAdmin = false }) {
+export function openTree({ db, uid, name, isAdmin = false, secretNote = null }) {
   $('tree-text').value = '';
   $('tree-len').textContent = `0/${TREE_TEXT_MAX}`;
   $('tree-msg').textContent = '';
@@ -107,7 +121,7 @@ export function openTree({ db, uid, name, isAdmin = false }) {
   renderSwatches();
   const unsub = onValue(
     query(ref(db, 'tree/notes'), limitToLast(SHOW_MAX)),
-    (s) => render(Object.entries(s.val() || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)), { uid, isAdmin, db }),
+    (s) => render(Object.entries(s.val() || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)), { uid, isAdmin, db, secretNote }),
     (err) => {
       console.warn('트리 편지를 불러오지 못했어요 (보안 규칙 확인)', err);
       $('tree-list').replaceChildren(Object.assign(document.createElement('p'), { className: 'tree-empty', textContent: '편지를 불러오지 못했어요.' }));

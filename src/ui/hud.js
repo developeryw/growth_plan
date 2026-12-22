@@ -4,7 +4,7 @@ import { REACTIONS } from '../data/reactions.js';
 import { iconHtml } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
-const MODALS = ['notice', 'avatar', 'games', 'kiosk', 'game-modal', 'delegate', 'board', 'feedback', 'news', 'ask', 'showcase-card', 'announce', 'tree', 'book', 'paper'];
+const MODALS = ['notice', 'avatar', 'games', 'kiosk', 'game-modal', 'delegate', 'board', 'feedback', 'news', 'ask', 'showcase-card', 'announce', 'tree', 'book', 'paper', 'shelf', 'bwelcome'];
 
 let handlers = {}; // { onMenu, onAvatar, onSend, onTyping }
 export function bind(h) {

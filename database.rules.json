@@ -310,7 +310,7 @@
         ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
         "$n": {
           ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
-          ".validate": "$n.matches(/^[1-4]$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          ".validate": "$n.matches(/^([1-4]|shelf)$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
         }
       },
       "secrets": {
@@ -322,6 +322,26 @@
           },
           "line2": {
             ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "treeNote": {
+          ".read": "auth != null && (root.child('event/progress/' + auth.uid + '/combined').val() === true || root.child('admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "shelf": {
+          ".read": "auth != null && (root.child('event/progress/' + auth.uid + '/combined').val() === true || root.child('admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)"
+        },
+        "basement": {
+          ".read": "auth != null && (root.child('event/progress/' + auth.uid + '/basement').exists() || root.child('admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+          "welcome": {
+            ".validate": "newData.isString() && newData.val().length <= 600"
           },
           "$other": {
             ".validate": false
@@ -343,8 +363,36 @@
             ".write": "auth != null && auth.uid === $uid && now < 1798729200000",
             ".validate": "newData.val() === true && root.child('event/progress/' + $uid + '/rooms/1').exists() && root.child('event/progress/' + $uid + '/rooms/2').exists() && root.child('event/progress/' + $uid + '/rooms/3').exists() && root.child('event/progress/' + $uid + '/rooms/4').exists()"
           },
+          "basement": {
+            ".write": "auth != null && auth.uid === $uid && now < 1798729200000 && !data.exists()",
+            ".validate": "newData.isString() && newData.val() === root.child('event/answers/shelf').val() && root.child('event/progress/' + $uid + '/combined').val() === true"
+          },
           "$other": {
             ".validate": false
+          }
+        }
+      }
+    },
+    "basement": {
+      "players": {
+        ".read": "auth != null && root.child('event/progress/' + auth.uid + '/basement').exists() && now < 1798729200000",
+        "$uid": {
+          ".write": "auth != null && root.child('event/progress/' + auth.uid + '/basement').exists() && now < 1798729200000 && auth.uid === $uid",
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "y": {
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+      "chat": {
+        ".read": "auth != null && root.child('event/progress/' + auth.uid + '/basement').exists() && now < 1798729200000",
+        "$id": {
+          ".write": "auth != null && root.child('event/progress/' + auth.uid + '/basement').exists() && now < 1798729200000 && (!newData.exists() || (!data.exists() && newData.child('uid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['uid', 'name', 'text', 'at'])",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
           }
         }
       }

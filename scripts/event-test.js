@@ -34,6 +34,10 @@ const put = (path, value) =>
 await put('event/questions', local.questions);
 await put('event/answers', Object.fromEntries(Object.entries(local.answers).map(([n, a]) => [n, normalizeAnswer(a)])));
 await put('event/secrets/paper', local.paper);
+await put('event/secrets/treeNote', local.treeNote);
+await put('event/secrets/shelf', local.shelf.books);
+await put('event/answers/shelf', local.shelf.answer);
+await put('event/secrets/basement', { welcome: local.basementWelcome });
 console.log('✅ 이벤트 문제·정답·비밀 문구를 테스트용 DB에 넣었어요.');
 
 const vite = spawn('npx', ['vite', '--port', '5173', ...(process.env.NO_OPEN ? [] : ['--open', '/?emu'])], { stdio: 'inherit' });

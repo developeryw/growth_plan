@@ -69,7 +69,7 @@
       #menu-btn { pointer-events: auto; cursor: pointer; padding: 4px 12px; border: 1px solid #d4ad3a; border-radius: 6px;
         background: transparent; color: #d4ad3a; font: bold 12px Galmuri11, sans-serif; }
       #menu-btn[hidden], #notice[hidden], #games[hidden],
-      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #news[hidden], #announce[hidden], #tree[hidden], #book[hidden], #paper[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
+      #room-bar[hidden], #kiosk[hidden], #game-panel[hidden], #game-modal[hidden], #delegate[hidden], #ask[hidden], #news[hidden], #announce[hidden], #tree[hidden], #book[hidden], #paper[hidden], #shelf[hidden], #bwelcome[hidden], #showcase-card[hidden], .door-label[hidden], #toast[hidden],
       #room-bar button[hidden] { display: none; }
 
       /* 알림 토스트 */
@@ -161,6 +161,33 @@
       #paper-line1 { font: 17px/1.6 Galmuri14, sans-serif; }
       #paper-line2 { font: 13px/1.6 Galmuri11, sans-serif; color: #7a4a22; }
       @keyframes paper-ink { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
+      .shelf-panel { width: min(640px, 94vw); }
+      .shelf-frame { padding: 12px 12px 0; background: #4a2a18; border: 4px solid #2e1a0e; border-radius: 6px; }
+      .shelf-row { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 150px; background: #1e120a; padding: 0 8px; }
+      .shelf-plain { display: flex; align-items: flex-end; gap: 3px; height: 100%; }
+      .pbook { border-radius: 2px 2px 0 0; box-shadow: inset -3px 0 0 rgba(0,0,0,.25), inset 2px 0 0 rgba(255,255,255,.08); }
+      #shelf-special { display: flex; align-items: flex-end; gap: 6px; height: 100%; margin: 0 8px; }
+      .sbook {
+        position: relative; width: 34px; height: 72%; border-radius: 3px 3px 0 0; cursor: grab; touch-action: none; user-select: none;
+        box-shadow: inset -4px 0 0 rgba(0,0,0,.25), inset 3px 0 0 rgba(255,255,255,.2); transition: transform .15s;
+      }
+      .sbook.dragging { cursor: grabbing; transition: none; z-index: 2; filter: brightness(1.15); }
+      .sbook.drop-here { outline: 2px dashed #f7e08a; outline-offset: 2px; }
+      .sbook .digit {
+        position: absolute; top: -26px; left: 50%; translate: -50% 0; min-width: 22px; padding: 1px 4px; text-align: center;
+        background: #f3e6c4; color: #2a1a0e; border-radius: 3px; font: 15px Galmuri14, sans-serif; box-shadow: 0 2px 3px rgba(0,0,0,.4);
+      }
+      .sbook .band { position: absolute; left: 0; right: 0; top: 18%; height: 4px; background: rgba(255,230,150,.7); }
+      .sbook .band.b2 { top: auto; bottom: 14%; }
+      #shelf-special.solved .sbook { animation: shelf-click .6s ease-in-out; }
+      @keyframes shelf-click { 50% { transform: translateY(4px); filter: brightness(1.4); } }
+      .shelf-board { height: 14px; background: #6e4a2d; border-top: 3px solid #8a5d36; margin: 0 -12px; }
+      .shelf-hint { color: #c9b48f; font: 12px Galmuri11, sans-serif; }
+      #shelf-msg { color: #f7e08a; }
+      #bwelcome-text { white-space: pre-wrap; font: 13px/1.9 Galmuri11, sans-serif; max-width: 460px; }
+      #basement-bar { position: fixed; top: 16px; left: 50%; translate: -50% 0; display: flex; gap: 10px; align-items: center; padding: 6px 10px 6px 14px; color: #f3e3c3; font: 13px Galmuri11, sans-serif; }
+      #basement-bar[hidden] { display: none; }
+      #basement-bar button { cursor: pointer; padding: 4px 12px; border: 0; border-radius: 6px; background: #d4ad3a; color: #2a1a0e; font: bold 12px Galmuri11, sans-serif; }
       #paper-desc { margin: 4px 0 0; color: #c9b48f; font: 12px Galmuri11, sans-serif; }
 
       #tree .panel { width: min(640px, 92vw); }
@@ -175,6 +202,10 @@
         position: relative; min-height: 86px; padding: 10px 8px 6px; color: #2a1a0e; box-shadow: 0 3px 5px rgba(0,0,0,.35);
         font: 12px/1.6 Galmuri11, sans-serif; word-break: break-word; display: flex; flex-direction: column;
       }
+      .postit.secret { background: linear-gradient(135deg, #ffe680, #e8b830) !important; box-shadow: 0 0 12px rgba(255,214,80,.8), 0 3px 5px rgba(0,0,0,.35); rotate: -2deg; }
+      .postit.secret { grid-column: span 2; }
+      .postit.secret p { font: 16px/1.6 Galmuri14, sans-serif; text-align: center; }
+      .postit p, .postit .from { color: #2a1a0e; }
       .postit p { margin: 0; flex: 1; white-space: pre-wrap; }
       .postit .from { margin-top: 4px; text-align: right; font-size: 11px; color: #5a4a30; }
       .postit .del {
@@ -494,6 +525,31 @@
           <button type="button" id="book-close">책 덮기</button>
         </div>
       </div>
+    </div>
+    <div id="shelf" class="modal" tabindex="-1" hidden>
+      <div class="panel shelf-panel">
+        <div class="shelf-frame">
+          <div class="shelf-row">
+            <div id="shelf-left" class="shelf-plain"></div>
+            <div id="shelf-special"></div>
+            <div id="shelf-right" class="shelf-plain"></div>
+          </div>
+          <div class="shelf-board"></div>
+        </div>
+        <p class="shelf-hint">가운데 색이 다른 책 4권은 끌어서 옮길 수 있어요. <span id="shelf-msg"></span></p>
+        <div class="actions"><button type="button" id="shelf-close">책장에서 물러나기</button></div>
+      </div>
+    </div>
+    <div id="bwelcome" class="modal" tabindex="-1" hidden>
+      <div class="panel">
+        <h2><i class="ico ico-paper" aria-hidden="true"></i> 지하실</h2>
+        <p id="bwelcome-text"></p>
+        <div class="actions"><button type="button" id="bwelcome-ok" class="primary">확인</button></div>
+      </div>
+    </div>
+    <div id="basement-bar" class="panel" hidden>
+      <span>지하실</span>
+      <button type="button" id="basement-exit">로비로 가기</button>
     </div>
     <div id="paper" class="modal" tabindex="-1" hidden>
       <div class="panel">

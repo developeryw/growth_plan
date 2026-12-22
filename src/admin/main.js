@@ -11,7 +11,7 @@ import '../ui/pixel.css';
 import '../ui/icons.css';
 
 const $ = (id) => document.getElementById(id);
-const AREA_NAMES = { lobby: '로비', showcase: '게임 전시관', room1: '방 1', room2: '방 2', room3: '방 3', room4: '방 4' };
+const AREA_NAMES = { lobby: '로비', showcase: '게임 전시관', basement: '지하실', room1: '방 1', room2: '방 2', room3: '방 3', room4: '방 4' };
 
 function el(tag, props = {}, children = []) {
   const e = document.createElement(tag);
@@ -83,8 +83,8 @@ async function main() {
 
 // ── 크리스마스 이벤트 (문제·정답·비밀 문구) ──
 async function setupEvent() {
-  const [qs, ans, paper] = await Promise.all(
-    ['event/questions', 'event/answers', 'event/secrets/paper'].map((p) =>
+  const [qs, ans, paper, tree, shelf, basement] = await Promise.all(
+    ['event/questions', 'event/answers', 'event/secrets/paper', 'event/secrets/treeNote', 'event/secrets/shelf', 'event/secrets/basement'].map((p) =>
       get(ref(db, p))
         .then((s) => s.val() || {})
         .catch(() => ({})),
@@ -101,6 +101,10 @@ async function setupEvent() {
   );
   $('event-line1').value = paper.line1 || '';
   $('event-line2').value = paper.line2 || '';
+  $('event-tree').value = typeof tree === 'string' ? tree : '';
+  $('event-shelf-books').value = typeof shelf === 'string' ? shelf : '';
+  $('event-shelf-answer').value = ans.shelf || '';
+  $('event-welcome').value = basement.welcome || '';
   $('event-form').onsubmit = async (e) => {
     e.preventDefault();
     const changes = {};
@@ -111,6 +115,16 @@ async function setupEvent() {
       $(`event-a${n}`).value = a;
     }
     changes['secrets/paper'] = { line1: $('event-line1').value.trim(), line2: $('event-line2').value.trim() };
+    changes['secrets/treeNote'] = $('event-tree').value.trim();
+    changes['secrets/basement'] = { welcome: $('event-welcome').value.trim() };
+    const books = $('event-shelf-books').value.trim();
+    const order = $('event-shelf-answer').value.trim();
+    // 책 숫자와 비밀번호는 같은 숫자 4개를 순서만 바꾼 것이어야 풀 수 있다
+    if (!/^[0-9]{4}$/.test(books) || !/^[0-9]{4}$/.test(order) || [...books].sort().join('') !== [...order].sort().join('')) {
+      return ($('event-info').textContent = '책 숫자와 비밀번호는 같은 숫자 4개를 순서만 바꿔서 적어 주세요. (예: 6251 / 2165)');
+    }
+    changes['secrets/shelf'] = books;
+    changes['answers/shelf'] = order;
     try {
       await update(ref(db, 'event'), changes);
       $('event-info').textContent = '저장했어요.';
@@ -132,7 +146,7 @@ async function loadEventProgress() {
       el('tr', {}, [
         el('td', { text: users[u]?.name || u.slice(0, 8) }),
         el('td', { text: `${solved(p).length}/4 (방 ${solved(p).join('·') || '-'})` }),
-        el('td', { text: p.combined ? '합침' : '' }),
+        el('td', { text: [p.combined && '합침', p.basement && '지하실'].filter(Boolean).join(' · ') }),
         el('td', {}, [
           el('button', {
             type: 'button',

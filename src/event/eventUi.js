@@ -1,5 +1,17 @@
 // 크리스마스 이벤트 창들: 방 책장의 책(문제·답), 찢어진 종이 모음·합치기
-import { loadQuestion, submitAnswer, hasPiece, pieceCount, getProgress, combinePaper, loadPaperText, ROOMS } from './event.js';
+import {
+  loadQuestion,
+  submitAnswer,
+  hasPiece,
+  pieceCount,
+  getProgress,
+  combinePaper,
+  loadPaperText,
+  loadShelfBooks,
+  tryShelfOrder,
+  loadBasementWelcome,
+  ROOMS,
+} from './event.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -152,5 +164,123 @@ export function openPaper() {
     };
     render();
     return () => ($('paper-join').onclick = null);
+  });
+}
+
+// ── 로비 비밀 책장: 가운데 색이 다른 책 4권을 끌어서 순서를 바꾼다 ──
+// 순서가 비밀번호와 맞으면(보안 규칙이 확인) true로 끝난다. 그냥 닫으면 false
+const SPECIAL_COLORS = ['#c43a3a', '#2f8a4a', '#d4ad3a', '#3a6ac8'];
+const DULL = ['#5a3a2a', '#3f4a3a', '#4a3a50', '#5a4a2a', '#3a4450', '#603030', '#4a4030'];
+function plainBooks(count, seed) {
+  return Array.from({ length: count }, (_, i) => {
+    const b = document.createElement('div');
+    b.className = 'pbook';
+    b.style.background = DULL[(i * 3 + seed) % DULL.length];
+    b.style.height = `${78 + ((i * 7 + seed * 5) % 5) * 6}%`;
+    b.style.width = `${14 + ((i * 5 + seed) % 3) * 3}px`;
+    return b;
+  });
+}
+
+export function openShelf() {
+  let solved = false;
+  return modal('shelf', (close) => {
+    $('shelf-close').onclick = close;
+    $('shelf-msg').textContent = '';
+    const row = $('shelf-special');
+    row.replaceChildren();
+    $('shelf-left').replaceChildren(...plainBooks(7, 1));
+    $('shelf-right').replaceChildren(...plainBooks(7, 4));
+    let books = []; // [{ digit, color }]
+    let lastTried = '';
+    let busy = false;
+
+    const render = () => {
+      row.replaceChildren(
+        ...books.map((b, i) => {
+          const el = document.createElement('div');
+          el.className = 'sbook';
+          el.style.background = b.color;
+          el.innerHTML = '<span class="digit"></span><span class="band"></span><span class="band b2"></span>';
+          el.querySelector('.digit').textContent = b.digit;
+          el.addEventListener('pointerdown', (e) => startDrag(e, el, i));
+          return el;
+        }),
+      );
+    };
+
+    const check = async () => {
+      const order = books.map((b) => b.digit).join('');
+      if (busy || order === lastTried) return;
+      lastTried = order;
+      busy = true;
+      try {
+        if (await tryShelfOrder(order)) {
+          solved = true;
+          $('shelf-msg').textContent = '딸깍…';
+          row.classList.add('solved');
+          setTimeout(close, 700);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        busy = false;
+      }
+    };
+
+    // 끌기: 누른 책을 좌우로 움직이고, 놓은 자리로 순서를 바꾼다
+    const startDrag = (e, el, index) => {
+      if (solved) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      const step = el.offsetWidth + 6; // 책 너비 + 간격
+      const x0 = e.clientX;
+      el.classList.add('dragging');
+      const target = (dx) => Math.max(0, Math.min(books.length - 1, index + Math.round(dx / step)));
+      const move = (ev) => {
+        const dx = ev.clientX - x0;
+        el.style.transform = `translate(${dx}px, -6px)`;
+        [...row.children].forEach((c, i) => c.classList.toggle('drop-here', c !== el && i === target(dx)));
+      };
+      const up = (ev) => {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        const to = target(ev.clientX - x0);
+        const [b] = books.splice(index, 1);
+        books.splice(to, 0, b);
+        render();
+        if (to !== index) check();
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    };
+
+    row.classList.remove('solved');
+    loadShelfBooks()
+      .then((digits) => {
+        books = String(digits || '').split('').map((digit, i) => ({ digit, color: SPECIAL_COLORS[i % 4] }));
+        lastTried = books.map((b) => b.digit).join('');
+        render();
+      })
+      .catch((err) => {
+        console.error(err);
+        $('shelf-msg').textContent = '책장을 살펴보지 못했어요.';
+      });
+    return () => {};
+  }).then(() => solved);
+}
+
+// ── 지하실 환영 안내 ──
+export function openBasementWelcome() {
+  return modal('bwelcome', (close) => {
+    $('bwelcome-ok').onclick = close;
+    $('bwelcome-text').textContent = '…';
+    loadBasementWelcome()
+      .then((t) => ($('bwelcome-text').textContent = t || '지하실에 오신 것을 환영합니다!'))
+      .catch(() => ($('bwelcome-text').textContent = '지하실에 오신 것을 환영합니다!'));
+    setTimeout(() => $('bwelcome-ok').focus(), 0);
+    return () => {};
   });
 }

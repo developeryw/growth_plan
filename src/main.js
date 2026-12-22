@@ -3,6 +3,7 @@ import PreloadScene from './scenes/PreloadScene.js';
 import LobbyScene from './scenes/LobbyScene.js';
 import RoomScene from './scenes/RoomScene.js';
 import ShowcaseScene from './scenes/ShowcaseScene.js';
+import BasementScene from './scenes/BasementScene.js';
 import { connect } from './net/firebase.js';
 import Session from './net/Session.js';
 import { getProfile, saveProfile, recordVisit } from './data/profile.js';
@@ -61,7 +62,7 @@ async function boot() {
         g.registry.set('profile', profile);
       },
     },
-    scene: [PreloadScene, LobbyScene, RoomScene, ShowcaseScene],
+    scene: [PreloadScene, LobbyScene, RoomScene, ShowcaseScene, BasementScene],
   });
   window.__game = game; // 브라우저 콘솔에서 상태를 살펴볼 때 사용
 }
