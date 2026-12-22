@@ -4,7 +4,7 @@
 import AreaScene from './AreaScene.js';
 import * as hud from '../ui/hud.js';
 import { basementOpen, saveItems } from '../event/event.js';
-import { openBasementWelcome, openWardrobe, basementWelcomeHidden } from '../event/eventUi.js';
+import { openBasementWelcome, openWardrobe, closeWardrobe, basementWelcomeHidden } from '../event/eventUi.js';
 
 const $ = (id) => document.getElementById(id);
 let welcomed = false; // 환영 안내는 접속할 때 한 번
@@ -34,6 +34,7 @@ export default class BasementScene extends AreaScene {
     this.cleanups.push(() => {
       bar.hidden = true;
       $('basement-exit').onclick = null;
+      closeWardrobe();
     });
 
     this.cameras.main.fadeIn(700, 0, 0, 0);
@@ -77,6 +78,7 @@ export default class BasementScene extends AreaScene {
   async backToLobby() {
     if (this.leaving) return;
     this.leaving = true;
+    closeWardrobe(); // 옷장 창이 열려 있으면 닫고 나간다
     await this.net?.leave().catch((err) => console.error(err));
     this.fadeTo('lobby', { fromBasement: true });
   }

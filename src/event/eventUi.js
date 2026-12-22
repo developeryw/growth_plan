@@ -295,9 +295,14 @@ export function openBasementWelcome() {
 }
 
 // ── 아이템 옷장 (지하실): 누르면 바로 입고 벗는다. onChange(items)로 알린다 ──
+let closeWardrobeNow = null;
+// 지하실을 나갈 때 옷장 창이 열려 있으면 닫는다
+export const closeWardrobe = () => closeWardrobeNow?.();
+
 export function openWardrobe(current, gender, onChange) {
   let items = current || null;
   return modal('wardrobe', (close) => {
+    closeWardrobeNow = close;
     $('wardrobe-close').onclick = close;
     const render = () => {
       const groups = ['head', 'face', 'back', 'set'];
@@ -332,7 +337,7 @@ export function openWardrobe(current, gender, onChange) {
     };
     $('wardrobe-clear').onclick = () => change(null);
     render();
-    return () => {};
+    return () => (closeWardrobeNow = null);
   });
 }
 
