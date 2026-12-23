@@ -12,8 +12,16 @@ import * as hud from './ui/hud.js';
 import { startEvent, onProgress, pieceCount } from './event/event.js';
 import './ui/pixel.css';
 import './ui/icons.css';
+import { SITE_CLOSED } from './siteClosed.js';
 
 async function boot() {
+  // 영업 중단 중이면 안내 창만 띄우고 끝 (접속·게임을 시작하지 않으므로 다른 기능은 모두 막힌다)
+  if (SITE_CLOSED.on) {
+    const box = document.getElementById('closed');
+    box.querySelector('p').textContent = SITE_CLOSED.message;
+    box.hidden = false;
+    return;
+  }
   hud.init();
   hud.setStatus('접속 중…');
   let session = null;

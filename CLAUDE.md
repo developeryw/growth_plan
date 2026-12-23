@@ -177,3 +177,4 @@ tree/notes/{id}             { uid, name, text(≤50), color(0-4), at } — 본�
 - `npm run bots` — 에뮬레이터를 켠 상태에서 봇 30명 부하 테스트 (`-- --count 50 --minutes 1`로 조절). 실제 Firebase에는 접속하지 않는다
 - `npm run emulators` — 내 컴퓨터용 Firebase 에뮬레이터 실행(Java 필요). 켠 뒤 http://localhost:5173/?emu 로 접속하면 실제 Firebase 대신 에뮬레이터 사용
 - 배포: `main` 브랜치에 push하면 GitHub Actions가 자동 배포
+- 영업 중단: `src/siteClosed.js`의 `on: true`면 첫 화면에 안내 창만 뜨고 게임·접속이 시작되지 않는다 (관리자 화면은 열림). `on: false`로 바꿔 push하면 다시 영업
